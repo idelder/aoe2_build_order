@@ -49,6 +49,7 @@ from .params import (
     Scenario,
     civ_bonus,
     gather_eff,
+    source_label,
 )
 
 EPS = 1e-7
@@ -59,6 +60,7 @@ MOVE_PEN = 0.5  # objective seconds per group of villagers moved between two tas
 BOOM_WEIGHT = 3.0  # beam heuristic: resource-equivalents per second of villager-training time saved by TC capacity
 BEAM_IDLE_WEIGHT = 0.0  # beam heuristic knob: resource-equivalents per idle TC second. Tested at 0.5 and 2.0 on a
 # 150-villager boom: idle falls (2089 s -> 1031 s) but the finish gets slower (2244 s -> 2362 s), so it is off.
+GRID_S = 5.0  # time grid the simulator steps on (see Sim.advance)
 RI = {r: i for i, r in enumerate(RES)}
 EV_BLD, EV_RET, EV_TECH, EV_VARR, EV_LURE, EV_DEER = 0, 1, 2, 3, 4, 5
 # food per animal, rot per second per carcass (non-boar carcasses rot 0.25/s)
@@ -394,6 +396,16 @@ class Sim:
                 self._push(s, s.t + SWITCH_WALK_S, EV_VARR, dest)
 
     def advance(self, s, t2):
+        """Move to t2 in steps that end on a fixed time grid, so the result does not depend on how a wait was
+        split into calls (villagers on an exhausted source are only re-assigned on grid points)."""
+        while True:
+            nxt = (math.floor(s.t / GRID_S + 1e-9) + 1) * GRID_S
+            if nxt >= t2 - EPS:
+                self._step(s, t2, reassign=abs(nxt - t2) <= EPS)
+                return
+            self._step(s, nxt, reassign=True)
+
+    def _step(self, s, t2, reassign):
         while s.ev and s.ev[0][0] <= t2:
             t, _, kind, key = heapq.heappop(s.ev)
             self._integrate(s, t)
@@ -426,7 +438,8 @@ class Sim:
                     if age == key:
                         s.techs.add(tk)
         self._integrate(s, t2)
-        self._reassign_dead(s)
+        if reassign:
+            self._reassign_dead(s)
         self._snap(s)
 
     def _push(self, s, t, kind, key):
@@ -876,9 +889,9 @@ def _events(sim: Sim, s: State) -> pd.DataFrame:
         row = {"time_s": round(t, 1), "key": k, "count": 1, "src": src if k == "villager" else None,
                "n_vill": None, "train_s": None, "walk_s": None}
         if k == "move":
-            row["item"] = f"Move villager {src}"
+            row["item"] = f"Move villager {source_label(src)}"
         elif k == "lure":
-            row["item"] = f"Lure boar (villager from {src})"
+            row["item"] = f"Lure boar (villager from {source_label(src)})"
         else:
             it = sim.items[k]
             row["item"] = it.name + (f" -> {src}" if src else "")
@@ -911,9 +924,34 @@ def replay_timed(sim: Sim, timed) -> State:
     recorded times keeps the economy exactly as it was; an action that still cannot be taken is skipped."""
     combo, actions = timed
     s = sim.make_state(combo)
-    for t, k, src in actions:
-        if t > s.t:
-            sim.advance(s, t)
+    no_idle, sim.no_idle = sim.no_idle, False  # every villager is already in the list; no auto-training on top
+    try:
+        for t, k, src in actions:
+            if t > s.t:
+                sim.advance(s, t)
+            if k == "move":
+                a, b = src.split("->")
+                if s.vills.get(a, 0) >= 1 and b in sim.eligible(s):
+                    sim.move(s, a, b)
+            elif k == "lure":
+                if sim.can_lure(s):
+                    sim.lure(s)
+            elif s.own.get(k, 0) < sim.limit.get(k, 0) and not (k == "villager" and src not in sim.sources):
+                sim.issue(s, k, src)
+    finally:
+        sim.no_idle = no_idle
+    return s
+
+
+def replay(sim: Sim, genome, require_done: bool = True):
+    """Execute an action list; returns the final State, or None if the target is not reached.
+
+    A step that cannot be taken (a prerequisite drifted, a slot filled, a source ran out) is skipped, not
+    fatal: the simulator's rates are recomputed per time step, so a replay can differ slightly from the run
+    that produced the list. The result is still checked against the target below."""
+    combo, actions = genome
+    s = sim.make_state(combo)
+    for k, src in actions:
         if k == "move":
             a, b = src.split("->")
             if s.vills.get(a, 0) >= 1 and b in sim.eligible(s):
@@ -923,30 +961,6 @@ def replay_timed(sim: Sim, timed) -> State:
                 sim.lure(s)
         elif s.own.get(k, 0) < sim.limit.get(k, 0) and not (k == "villager" and src not in sim.sources):
             sim.issue(s, k, src)
-    return s
-
-
-def replay(sim: Sim, genome, require_done: bool = True):
-    """Execute an action list; returns the final State or None if infeasible/too slow."""
-    combo, actions = genome
-    s = sim.make_state(combo)
-    for k, src in actions:
-        if k == "move":
-            a, b = src.split("->")
-            if s.vills.get(a, 0) < 1 or b not in sim.eligible(s):
-                return None
-            sim.move(s, a, b)
-        elif k == "lure":
-            if not sim.can_lure(s):
-                return None
-            sim.lure(s)
-        else:
-            if s.own.get(k, 0) >= sim.limit.get(k, 0):
-                return None
-            if k == "villager" and src not in sim.sources:
-                return None
-            if not sim.issue(s, k, src):
-                return None
     return s if (sim.done(s) or not require_done) else None
 
 

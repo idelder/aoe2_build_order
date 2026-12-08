@@ -10,7 +10,7 @@ import streamlit as st
 from aoe2opt.catalog import build_catalog, civ_names, resolve_targets
 from aoe2opt.icons import data_uri, prefetch
 from aoe2opt.model import add_map_buildings
-from aoe2opt.params import MAPS, Limits, Scenario
+from aoe2opt.params import MAPS, Limits, Scenario, source_label
 from aoe2opt.search import optimize, timeline
 
 st.set_page_config(page_title="AoE2 Build Order Optimiser", layout="wide")
@@ -100,7 +100,7 @@ def build_order_html(events, cat, uris, targets, start_vills=3):
             img = f"<span class='ph'>{html.escape(cat[k].name[:2])}</span>"
         if k == "villager":
             n_vills = int(r.n_vill)
-            label = (f"Villager <b>#{n_vills}</b> <span class='rally'>rally → {html.escape(str(r.src))}"
+            label = (f"Villager <b>#{n_vills}</b> <span class='rally'>rally → {html.escape(source_label(str(r.src)))}"
                      f" (walk {r.walk_s:.0f}s)</span>")
             cls = "row dim"
         elif cat[k].kind == "age":
@@ -167,6 +167,14 @@ def gantt(events, cat, start_vills=3):
 
 
 RES_COLOURS = {"Food": "#d9534f", "Wood": "#8d6e63", "Gold": "#e0b030", "Stone": "#9e9e9e"}
+# Villager tasks take their resource's colour, one shade per source (food is red, wood brown, gold yellow, stone grey)
+TASK_COLOURS = {
+    "sheep": "#f4a6a0", "chicken": "#f7c6a3", "deer": "#e8847c", "boar": "#c0392b", "berries": "#e75480",
+    "farm": "#d9534f",
+    "wood": "#8d6e63", "wood_tc": "#b08968",
+    "gold": "#e0b030", "stone": "#9e9e9e",
+    "v_walking_building": "#5b7fa6",
+}
 
 
 def eco_chart(tl):
@@ -187,9 +195,14 @@ def eco_chart(tl):
     vcols = [c for c in tl.columns if c.startswith("v_")]
     for c in vcols:
         name = ("training / walking / building" if c == "v_walking_building"
-                else c[2:].replace("_", " "))
-        fig.add_trace(go.Scatter(x=x, y=tl[c], name=name, stackgroup="v", mode="lines",
-                                 line_shape="hv", line=dict(width=0.5)), row=2, col=1)
+                else source_label(c[2:]))
+        colour = TASK_COLOURS.get("v_walking_building" if c == "v_walking_building" else c[2:])
+        fig.add_trace(go.Scatter(x=x, y=tl[c], name=name, stackgroup="v", mode="lines", hoverinfo="skip",
+                                 line_shape="hv", line=dict(width=0.5, color=colour)), row=2, col=1)
+        # Hover-only twin: unified hover skips traces with no value, so tasks with 0 villagers are left out
+        fig.add_trace(go.Scatter(x=x, y=tl[c].where(tl[c] > 0), name=name, mode="lines", showlegend=False,
+                                 line_shape="hv", line=dict(width=0, color=colour), connectgaps=False,
+                                 hovertemplate="%{y}"), row=2, col=1)
     fig.add_trace(go.Scatter(x=x, y=tl["total_vills"], name="Total villagers", mode="lines",
                              line_shape="hv", line=dict(color="white", width=2, dash="dot")), row=2, col=1)
     fig.update_xaxes(tickformat="%M:%S", hoverformat="%M:%S", showspikes=True, spikemode="across",
@@ -197,6 +210,34 @@ def eco_chart(tl):
     fig.update_layout(hovermode="x unified", height=640, margin=dict(l=0, r=0, t=40, b=0),
                       legend=dict(orientation="h", y=-0.08))
     return fig
+
+
+def export_html(sc, fin, events, cat, uris) -> str:
+    """A standalone page (build order, timeline, economy) to save and share; Plotly is embedded, so it works offline."""
+    targets = ", ".join(f"{n}× {cat[k].name}" for k, n in sc.target.items())
+    parts = [
+        "<!doctype html><html><head><meta charset='utf-8'><title>AoE2 build order</title>"
+        "<style>body{font-family:sans-serif;background:#1b1b1b;color:#eee;margin:24px;max-width:1300px}"
+        "h1,h2{font-weight:600}.meta{color:#9ab;margin-bottom:18px}.bo{max-height:none!important}</style></head><body>",
+        f"<h1>{html.escape(sc.civ)} build order</h1>",
+        f"<div class='meta'>Map: {html.escape(sc.map_name)} · Start: {sc.start_vills} villagers, "
+        f"{', '.join(f'{v} {r.lower()}' for r, v in sc.start_res.items())}<br>"
+        f"Target: {html.escape(targets)}<br>Finish: <b>{mmss(fin)}</b></div>",
+        "<h2>Build order</h2>",
+        build_order_html(events, cat, uris, resolve_targets(sc.target, cat), sc.start_vills),
+    ]
+    first = True  # Plotly's JS is embedded once, in the first chart
+    gfig = gantt(events, cat, sc.start_vills)
+    if gfig is not None:
+        gfig.update_layout(template="plotly_dark")
+        parts += ["<h2>Timeline</h2>", gfig.to_html(full_html=False, include_plotlyjs=first)]
+        first = False
+    tl = timeline(sc, events.attrs["genome"], timed=events.attrs.get("timed")) if events.attrs.get("genome") else None
+    if tl is not None and not tl.empty:
+        efig = eco_chart(tl)
+        efig.update_layout(template="plotly_dark")
+        parts += ["<h2>Economy</h2>", efig.to_html(full_html=False, include_plotlyjs=first)]
+    return "".join(parts) + "</body></html>"
 
 
 # ---------------------------------------------------------------- sidebar
@@ -367,3 +408,10 @@ if job is not None:
         if not alive:
             break
         time.sleep(0.6)
+
+    if events is not None and not partial and not error:
+        cache = st.session_state.setdefault("export", {})
+        if cache.get("key") != (id(job), version):  # build the page once per finished result
+            cache.update(key=(id(job), version), html=export_html(sc, fin, events, jcat, juris))
+        slug = "_".join([sc.civ, *sc.target]).lower().replace(" ", "_")[:80]
+        st.download_button("Export HTML", cache["html"], file_name=f"{slug}.html", mime="text/html")

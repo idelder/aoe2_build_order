@@ -74,6 +74,16 @@ DEER_FIRST_S = 180.0  # ASSUMPTION (user): the scout finds sheep first, so the f
 DEER_GAP_S = 60.0  # ... and another one roughly every minute after that (user)
 LURE_S = 30.0  # ASSUMPTION: seconds a villager is away luring one boar to the Town Center
 SWITCH_WALK_S = 10.0  # walk penalty when a villager is moved between resources
+# Player-facing names for resource tasks (anything not listed is its key with underscores as spaces)
+SOURCE_LABELS = {"wood_tc": "straggler trees", "wood": "woodline"}
+
+
+def source_label(src: str) -> str:
+    """Display name of a resource task; handles a move written as 'a->b'."""
+    if "->" in str(src):
+        a, b = str(src).split("->")
+        return f"{source_label(a)} → {source_label(b)}"
+    return SOURCE_LABELS.get(src, str(src).replace("_", " "))
 # ASSUMPTION (user): villagers trained at an extra Town Center start closer to their work, so the initial walk is halved
 SECONDARY_TC_WALK_MULT = 0.5
 BUILD_WALK_S = 10.0  # ASSUMPTION (user): walk to the site of a building (e.g. the woodline for a lumber camp)
