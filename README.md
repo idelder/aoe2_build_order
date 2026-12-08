@@ -13,14 +13,14 @@ accounts for civilisation bonuses.
 ## Install
 
 ```bash
-pip install "aoe2opt[gui]"      # GUI + library + CLI
-pip install aoe2opt             # library + CLI only
+pip install "aoe2opt[gui] @ git+https://github.com/idelder/aoe2_build_order"   # GUI + library + CLI
+pip install "git+https://github.com/idelder/aoe2_build_order"                  # library + CLI only
 ```
 
 From a clone (using [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-git clone <repo-url> && cd aoe2opt
+git clone https://github.com/idelder/aoe2_build_order && cd aoe2_build_order
 uv sync --all-extras
 ```
 
