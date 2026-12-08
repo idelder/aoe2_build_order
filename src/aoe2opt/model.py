@@ -9,7 +9,8 @@ from .params import BERRY_MILL, CHICKEN_MILL, MAPS, Scenario, civ_bonus
 # Three kinds of Mill, all supporting farms: `mill` (any number, farms only), `berry_mill` (the only drop-off
 # for berries) and `chicken_mill` (the only drop-off for chickens, on chicken maps). Each is a separate building.
 MILL_KEYS = ("mill", BERRY_MILL, CHICKEN_MILL)
-ECON_BASE = ["villager", "house", "mill", BERRY_MILL, CHICKEN_MILL, "lumber_camp", "mining_camp", "farm"]
+ECON_BASE = ["villager", "house", "mill", BERRY_MILL, CHICKEN_MILL, "lumber_camp", "mining_camp", "farm",
+             "town_center"]  # extra Town Centers only become available once the target reaches Castle Age
 AGE_ITEMS = [f"age_{k}" for k, *_ in AGES]
 MILITARY_BUILDINGS = {"barracks", "archery_range", "stable", "siege_workshop", "castle"}
 

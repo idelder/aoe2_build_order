@@ -55,6 +55,16 @@ Targets are grouped in tabs by the building that produces them, plus ages, techs
 **count**; for techs tick **Research**. Prerequisites (buildings, ages, upgrades, houses) are added automatically. The
 selected targets are summarised under the tabs.
 
+Two targets are useful for booming builds:
+
+- **Villagers** (Units tab, under Town Center): the *total* villagers you want, including the starting ones (up to
+  `Limits.max_villagers`).
+- **Town Center** (Buildings tab): the *total* Town Centers you want, including the starting one (up to
+  `Limits.max_town_centers`). It forces Castle Age. Villagers trained at an extra Town Center walk half as far to
+  their first task. Without this target the optimiser only builds one if a late-game target makes it worthwhile.
+
+A count above the allowed maximum is cleared and a warning is shown.
+
 ## Reading the results
 
 - **Best finish time / Status / Elapsed.** While the search is still working towards the full target the metric reads

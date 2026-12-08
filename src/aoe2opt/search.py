@@ -40,6 +40,7 @@ from .params import (
     FARMS_PER_DROPOFF,
     LURE_S,
     MAPS,
+    SECONDARY_TC_WALK_MULT,
     SHEEP_FOOD,
     SOURCES,
     SWITCH_WALK_S,
@@ -55,6 +56,9 @@ EVENT_COLS = ["time_s", "item", "key", "count", "src", "n_vill", "train_s", "wal
 IDLE_PEN = 4.0  # objective seconds charged per second the Town Center sits idle
 SPEND_PEN = 0.002  # objective seconds per resource spent (tie-breaker only)
 MOVE_PEN = 0.5  # objective seconds per group of villagers moved between two tasks at once
+BOOM_WEIGHT = 3.0  # beam heuristic: resource-equivalents per second of villager-training time saved by TC capacity
+BEAM_IDLE_WEIGHT = 0.0  # beam heuristic knob: resource-equivalents per idle TC second. Tested at 0.5 and 2.0 on a
+# 150-villager boom: idle falls (2089 s -> 1031 s) but the finish gets slower (2244 s -> 2362 s), so it is off.
 RI = {r: i for i, r in enumerate(RES)}
 EV_BLD, EV_RET, EV_TECH, EV_VARR, EV_LURE, EV_DEER = 0, 1, 2, 3, 4, 5
 # food per animal, rot per second per carcass (non-boar carcasses rot 0.25/s)
@@ -123,6 +127,14 @@ class Sim:
         for k, n in sc.target.items():
             k = auto.get(k, k)
             target[k] = max(target.get(k, 0), n)
+        if "villager" in target:  # the target is a total, the simulator counts villagers trained
+            target["villager"] -= sc.start_vills + civ_bonus(sc.civ).extra_start_vills
+            if target["villager"] <= 0:
+                del target["villager"]
+        if "town_center" in target:  # likewise a total: the starting Town Center is already built
+            target["town_center"] -= 1
+            if target["town_center"] <= 0:
+                del target["town_center"]
         resolved = resolve_targets(target, items)
         econ = [k for k in ECON_BASE + ECON_TECHS if k in items and k not in auto]
         self.items = {k: items[k] for k in sorted(_closure(items, list(resolved) + econ))}
@@ -148,6 +160,9 @@ class Sim:
         econ_ok = {k for k in ECON_BASE + ECON_TECHS
                    if k in self.items and self.items[k].age <= max_age}
         self.allowed = self.needed | econ_ok
+        if "villager" in self.targets and "town_center" in self.items:
+            # a villager boom may pay for Castle Age to build extra Town Centers, which the target alone would not allow
+            self.allowed |= _closure(self.items, ["town_center"])
         self.sources = [s for s in SOURCES
                         if self.map.caps.get(s, 0) != 0 and not (self.src_bld[s] and self.src_bld[s] not in self.items)]
         # gather rate per source for each carry stage (none / Wheelbarrow / Hand Cart)
@@ -161,7 +176,8 @@ class Sim:
             s: (b, [SOURCES[s][1] * gather_eff(s, tiles, cm, sm, self.civ.carry_add)
                     * self.civ.gather_mult.get(s, 1.0) for cm, sm in CARRY_STAGES])
             for s, (b, tiles) in self.map.near_dropoff.items() if s in self.sources}
-        self.chain = [k for k in _closure(self.items, list(self.targets))
+        boom = ["town_center"] if "villager" in self.targets and "town_center" in self.items else []
+        self.chain = [k for k in _closure(self.items, [*self.targets, *boom])
                       if k not in self.targets and k != "villager"]
         self.limit = {}
         lim = sc.limits
@@ -179,11 +195,11 @@ class Sim:
             "house": 0 if self.civ.no_houses else lim.max_houses, "farm": lim.max_farms,
             "lumber_camp": lim.max_lumber_camps, "mining_camp": lim.max_mining_camps,
             "mill": lim.max_farm_mills, BERRY_MILL: 1, CHICKEN_MILL: 1,
-            "town_center": self.targets.get("town_center", 0),
+            "town_center": max(self.targets.get("town_center", 0), lim.max_town_centers - 1),  # extras only
         }
         for k, it in self.items.items():
             if k == "villager":
-                self.limit[k] = lim.max_villagers
+                self.limit[k] = max(lim.max_villagers, self.targets.get(k, 0))
             elif it.kind == "unit":
                 self.limit[k] = self.targets.get(k, 0)
             elif it.kind == "building":
@@ -559,12 +575,14 @@ class Sim:
         else:
             work = it.time / self.speed_at(s, it)
             fl = s.free[it.at]
-            fl[fl.index(min(fl))] = s.t + work
+            slot = fl.index(min(fl))  # slot 0 is the starting Town Center, later slots are extra ones
+            fl[slot] = s.t + work
             dur = work
             if it.kind == "unit":
                 s.pop += 1
                 if k == "villager":
-                    dur += self.map.walk_s.get(src, 8)
+                    walk = self.map.walk_s.get(src, 8) * (SECONDARY_TC_WALK_MULT if slot > 0 else 1.0)
+                    dur += walk
                     self._push(s, s.t + dur, EV_VARR, src)
             else:
                 self._push(s, s.t + dur, EV_TECH, k)
@@ -644,6 +662,18 @@ class Sim:
         for k in self.milestones:
             if s.own.get(k, 0):
                 val += 1.0 * sum(self.items[k].cost.values())
+        want = self.targets.get("villager", 0)
+        if self.no_idle:
+            # Town Center idle time is charged in the final objective; charge it here too so the beam does not
+            # commit to food-starved paths that only the (much later) local search would see.
+            val -= BEAM_IDLE_WEIGHT * (s.idle + max(0.0, s.t - min(s.free["town_center"])))
+        if want:
+            # Villager target: a Town Center slot is worth the time it saves on the villagers still to train
+            # (resource-equivalents per second of saved time). Without this the payoff of Castle Age + extra Town
+            # Centers is invisible to the beam, which prunes those states long before they pay off.
+            left = max(0, want - s.own.get("villager", 0))
+            slots = 1 + s.own.get("town_center", 0)
+            val -= BOOM_WEIGHT * left * self.items["villager"].time / slots
         return val
 
     def children(self, s):
@@ -858,12 +888,42 @@ def _events(sim: Sim, s: State) -> pd.DataFrame:
         rows.append(row)
     df = pd.DataFrame(rows, columns=EVENT_COLS)
     df.attrs["genome"] = _genome(s)
+    df.attrs["timed"] = _timed(s)
     return df
 
 
 def _genome(s: State):
     h = _hist_list(s.hist)
     return h[0][2], [(k, src) for _, k, src in h[1:]]
+
+
+def _timed(s: State):
+    """The build order with the exact time each action was taken, for a faithful replay (see replay_timed)."""
+    h = _hist_list(s.hist)
+    return h[0][2], [(t, k, src) for t, k, src in h[1:]]
+
+
+def replay_timed(sim: Sim, timed) -> State:
+    """Re-run a build order, advancing to each action's recorded time before taking it.
+
+    A plain replay re-derives each action's timing and can drift from the original run (the search and a
+    fresh simulation do not always agree to the second), which can leave an action unreachable. Pinning the
+    recorded times keeps the economy exactly as it was; an action that still cannot be taken is skipped."""
+    combo, actions = timed
+    s = sim.make_state(combo)
+    for t, k, src in actions:
+        if t > s.t:
+            sim.advance(s, t)
+        if k == "move":
+            a, b = src.split("->")
+            if s.vills.get(a, 0) >= 1 and b in sim.eligible(s):
+                sim.move(s, a, b)
+        elif k == "lure":
+            if sim.can_lure(s):
+                sim.lure(s)
+        elif s.own.get(k, 0) < sim.limit.get(k, 0) and not (k == "villager" and src not in sim.sources):
+            sim.issue(s, k, src)
+    return s
 
 
 def replay(sim: Sim, genome, require_done: bool = True):
@@ -890,13 +950,16 @@ def replay(sim: Sim, genome, require_done: bool = True):
     return s if (sim.done(s) or not require_done) else None
 
 
-def timeline(sc: Scenario, genome, step: float = 5.0) -> pd.DataFrame:
-    """Per-time-step stockpile, cumulative gathered resources and villagers per source."""
+def timeline(sc: Scenario, genome, step: float = 5.0, timed=None) -> pd.DataFrame:
+    """Per-time-step stockpile, cumulative gathered resources and villagers per source.
+
+    Pass `timed` (events.attrs["timed"]) to replay at the recorded times, which always reproduces the run;
+    otherwise the plain action list `genome` is replayed and may fail for builds that drift."""
     import bisect
 
     sim = Sim(sc)
     sim.trace = []
-    s = replay(sim, genome, require_done=False)
+    s = replay_timed(sim, timed) if timed is not None else replay(sim, genome, require_done=False)
     if s is None or not sim.trace:
         return pd.DataFrame()
     snaps = sim.trace

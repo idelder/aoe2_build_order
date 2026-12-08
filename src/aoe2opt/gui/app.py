@@ -10,7 +10,7 @@ import streamlit as st
 from aoe2opt.catalog import build_catalog, civ_names, resolve_targets
 from aoe2opt.icons import data_uri, prefetch
 from aoe2opt.model import add_map_buildings
-from aoe2opt.params import MAPS, Scenario
+from aoe2opt.params import MAPS, Limits, Scenario
 from aoe2opt.search import optimize, timeline
 
 st.set_page_config(page_title="AoE2 Build Order Optimiser", layout="wide")
@@ -85,6 +85,7 @@ def mmss(s):
 
 def build_order_html(events, cat, uris, targets, start_vills=3):
     rows = []
+    used = set()  # icons are defined once in CSS, not repeated as base64 in every row
     n_vills = start_vills
     for _, r in events.iterrows():
         k = r.key
@@ -92,9 +93,11 @@ def build_order_html(events, cat, uris, targets, start_vills=3):
             rows.append(f"<div class='row dim'><span class='t'>{mmss(r.time_s)}</span>"
                         f"<span class='ic'>↪</span><span>{html.escape(r['item'])}</span></div>")
             continue
-        uri = uris.get(k)
-        img = (f"<img src='{uri}' width=28 height=28>" if uri else
-               f"<span class='ph'>{html.escape(cat[k].name[:2])}</span>")
+        if uris.get(k):
+            used.add(k)
+            img = f"<span class='icon i-{k}'></span>"
+        else:
+            img = f"<span class='ph'>{html.escape(cat[k].name[:2])}</span>"
         if k == "villager":
             n_vills = int(r.n_vill)
             label = (f"Villager <b>#{n_vills}</b> <span class='rally'>rally → {html.escape(str(r.src))}"
@@ -108,7 +111,10 @@ def build_order_html(events, cat, uris, targets, start_vills=3):
             cls = "row tgt" if k in targets else "row"
         rows.append(f"<div class='{cls}'><span class='t'>{mmss(r.time_s)}</span>"
                     f"<span class='ic'>{img}</span><span>{label}</span></div>")
+    icon_css = "".join(f".i-{k}{{background-image:url('{uris[k]}')}}" for k in sorted(used))
     css = ("<style>.bo{max-height:560px;overflow-y:auto;border:1px solid #444;border-radius:6px;padding:4px}"
+           ".icon{display:inline-block;width:28px;height:28px;background-size:contain;background-repeat:no-repeat}"
+           + icon_css +
            ".row{display:flex;align-items:center;gap:8px;padding:2px 6px;border-bottom:1px solid #2a2a2a}"
            ".row.dim{opacity:.7}.row.tgt{background:#3a2f12;font-weight:600}"
            ".row.age{background:#2f2a12;border-left:3px solid #e0b030}"
@@ -227,9 +233,9 @@ st.title("AoE2 Build Order Optimiser")
 # ---------------------------------------------------------------- targets
 st.subheader("Target end state")
 GROUPS = {
-    "Units": [k for k, it in cat.items() if it.kind == "unit" and k != "villager" and it.base is None],
+    "Units": [k for k, it in cat.items() if it.kind == "unit" and it.base is None],
     "Buildings": [k for k, it in cat.items()
-                  if it.kind == "building" and k not in ("house", "farm", "town_center")],
+                  if it.kind == "building" and k not in ("house", "farm")],
     "Technologies": [k for k, it in cat.items() if it.kind == "tech"],
     "Ages": [k for k, it in cat.items() if it.kind == "age"],
 }
@@ -249,21 +255,46 @@ def by_building(ks):
 target = {}
 
 
+def clamp_count(key: str, top: int, name: str):
+    """Number-input callback: an entry above the allowed maximum is cleared and a warning is queued."""
+    if st.session_state[key] > top:
+        st.session_state[key] = 0
+        st.session_state.setdefault("warnings", []).append(
+            f"{name}: {top} is the most allowed, so the entry was cleared.")
+
+
+def count_limit(k: str) -> int:
+    limits = Limits()
+    return {"villager": limits.max_villagers, "town_center": limits.max_town_centers}.get(
+        k, 100 if cat[k].kind == "unit" else 5)
+
+
 def render_picker(ks):
     cols = st.columns(6)
     for i, k in enumerate(ks):
         with cols[i % 6]:
             uri = uris.get(k)
-            img = f"<img src='{uri}' width=36 style='vertical-align:middle'> " if uri else ""
-            st.markdown(f"{img}<span style='font-size:13px'>{html.escape(cat[k].name)}</span>",
+            img = f"<img src='{uri}' width=36 style='flex:none'>" if uri else ""
+            # fixed-height label so names that wrap onto two lines don't push their count box out of line
+            st.markdown(f"<div style='display:flex;align-items:center;gap:6px;height:56px'>{img}"
+                        f"<span style='font-size:13px;line-height:1.2'>{html.escape(cat[k].name)}</span></div>",
                         unsafe_allow_html=True)
             if cat[k].kind in ("tech", "age"):
                 n = int(st.checkbox("Research", key=f"c_{civ}_{k}"))
             else:
-                n = st.number_input("count", 0, 100 if cat[k].kind == "unit" else 5, 0,
-                                    key=f"n_{civ}_{k}", label_visibility="collapsed")
+                top = count_limit(k)
+                key = f"n_{civ}_{k}"
+                help_ = {"villager": "Total villagers wanted, including the starting ones",
+                         "town_center": "Total Town Centers wanted, including the starting one"}.get(k)
+                # No max on the widget itself: the browser would silently reject a larger entry.
+                n = st.number_input("count", 0, None, 0, key=key, label_visibility="collapsed", help=help_,
+                                    on_change=clamp_count, args=(key, top, cat[k].name))
             if n:
                 target[k] = n
+
+
+for message in st.session_state.pop("warnings", []):
+    st.warning(message)
 
 
 tabs = st.tabs(list(GROUPS))
@@ -329,7 +360,7 @@ if job is not None:
                         st.plotly_chart(fig, width="stretch", key=f"g{tick}")
                 genome = events.attrs.get("genome")
                 if genome is not None:
-                    tl = timeline(sc, genome)
+                    tl = timeline(sc, genome, timed=events.attrs.get("timed"))
                     if not tl.empty:
                         st.markdown("**Economy** - move the mouse along the timeline")
                         st.plotly_chart(eco_chart(tl), width="stretch", key=f"e{tick}")

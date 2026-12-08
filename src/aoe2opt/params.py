@@ -74,6 +74,8 @@ DEER_FIRST_S = 180.0  # ASSUMPTION (user): the scout finds sheep first, so the f
 DEER_GAP_S = 60.0  # ... and another one roughly every minute after that (user)
 LURE_S = 30.0  # ASSUMPTION: seconds a villager is away luring one boar to the Town Center
 SWITCH_WALK_S = 10.0  # walk penalty when a villager is moved between resources
+# ASSUMPTION (user): villagers trained at an extra Town Center start closer to their work, so the initial walk is halved
+SECONDARY_TC_WALK_MULT = 0.5
 BUILD_WALK_S = 10.0  # ASSUMPTION (user): walk to the site of a building (e.g. the woodline for a lumber camp)
 BUILD_WALK_EXEMPT = frozenset({"house", "farm"})  # built anywhere / next to the Mill; builders return with no walk-back
 BERRY_MAX_VILLS = 10  # max villagers gathering berries at once
@@ -175,14 +177,15 @@ class Limits:
     """Caps and search-shaping numbers the simulator applies. Each is marked as a game rule or a tractability
     cap/heuristic, so it is clear what can be changed without contradicting the game."""
 
-    max_villagers: int = 120  # tractability: pop cap is 200, but build orders here are far shorter
-    max_farms: int = 40  # tractability cap
+    max_villagers: int = 150  # most villagers a target may ask for in total (the game's pop cap is 200)
+    max_farms: int = 80  # tractability cap
     max_houses: int = 40  # tractability cap (ignored for civs that need no houses)
-    max_lumber_camps: int = 3  # tractability cap
-    max_mining_camps: int = 2  # tractability cap
-    max_production_buildings: int = 3  # tractability: copies of a building that produces a target unit
+    max_lumber_camps: int = 10  # tractability cap
+    max_mining_camps: int = 10  # tractability cap
+    max_town_centers: int = 5  # total including the starting one (pocket booms); a Town Center target is a total too
+    max_production_buildings: int = 8  # tractability: copies of a building that produces a target unit
     default_building_limit: int = 1  # tractability: copies of any other building
-    house_lookahead_pop: int = 6  # heuristic: only offer a house when pop is within this of the cap
+    house_lookahead_pop: int = 5  # heuristic: only offer a house when pop is within this of the cap
     # heuristic: resource padding added to the remaining-cost estimate that ranks beam states (Food, Wood, Gold, Stone)
     need_padding: tuple = (5000.0, 3500.0, 300.0, 300.0)
 
