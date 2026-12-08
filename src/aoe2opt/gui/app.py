@@ -8,20 +8,22 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-# Parallel search workers (spawned on Windows) re-import this script outside a Streamlit session, which
-# makes Streamlit log a harmless "missing ScriptRunContext" warning per call.
-class _DropNoContext(logging.Filter):
-    def filter(self, record):
-        return "missing ScriptRunContext" not in record.getMessage()
-
-
-logging.getLogger("streamlit.runtime.scriptrunner_utils.script_run_context").addFilter(_DropNoContext())
-
 from aoe2opt.catalog import build_catalog, civ_names, resolve_targets
 from aoe2opt.icons import data_uri, prefetch
 from aoe2opt.model import add_map_buildings
 from aoe2opt.params import MAPS, Limits, Scenario, builder_time, source_label
 from aoe2opt.search import optimize, timeline
+
+
+class _DropNoContext(logging.Filter):
+    """Parallel search workers (spawned on Windows) re-import this script outside a Streamlit session, which
+    makes Streamlit log a harmless "missing ScriptRunContext" warning per call."""
+
+    def filter(self, record):
+        return "missing ScriptRunContext" not in record.getMessage()
+
+
+logging.getLogger("streamlit.runtime.scriptrunner_utils.script_run_context").addFilter(_DropNoContext())
 
 st.set_page_config(page_title="AoE2 Build Order Optimiser", layout="wide")
 
@@ -156,9 +158,10 @@ def gantt(events, cat, start_vills=3):
         it = cat[r.key]
         n = r.builders if r.builders == r.builders and r.builders else 1  # NaN-safe
         dur = builder_time(it.time, n) if it.kind == "building" else it.time
-        rows.append(dict(name=it.name, kind=it.kind, start=r.time_s, end=r.time_s + dur))
+        start = r.time_s + ((r.walk_s or 0.0) if it.kind == "building" else 0.0)  # construction begins after the walk
+        rows.append(dict(name=it.name, kind=it.kind, start=start, end=start + dur))
         if it.kind == "age":
-            ages.append((r.time_s + dur, it.name, n_vills))
+            ages.append((start + dur, it.name, n_vills))
     d = pd.DataFrame(rows)
     d["Start"] = pd.to_datetime(d.start, unit="s")
     d["End"] = pd.to_datetime(d.end, unit="s")
@@ -285,6 +288,9 @@ st.title("AoE2 Build Order Optimiser")
 
 # ---------------------------------------------------------------- targets
 st.subheader("Target end state")
+bar = st.container(height=60, border=False)  # fixed height so the buttons don't push the page when they load
+summary = st.empty()
+summary.caption("Targets: none selected")  # shown immediately so the picker doesn't shift when a target is chosen
 GROUPS = {
     "Units": [k for k, it in cat.items() if it.kind == "unit" and it.base is None],
     "Buildings": [k for k, it in cat.items()
@@ -350,7 +356,12 @@ for message in st.session_state.pop("warnings", []):
     st.warning(message)
 
 
-tabs = st.tabs(list(GROUPS))
+picker = st.expander("Choose targets", expanded=not st.session_state.get("collapse_picker", False))
+# let the picker columns wrap onto new rows instead of squeezing in a narrow window
+st.markdown("<style>[data-testid='stExpander'] [data-testid='stHorizontalBlock']{flex-wrap:wrap;row-gap:.5rem}"
+            "[data-testid='stExpander'] [data-testid='stColumn']{flex:1 1 170px;min-width:170px}</style>",
+            unsafe_allow_html=True)
+tabs = picker.tabs(list(GROUPS))
 for tab, (gname, ks) in zip(tabs, GROUPS.items(), strict=False):
     with tab:
         if gname in ("Units", "Technologies"):
@@ -360,10 +371,11 @@ for tab, (gname, ks) in zip(tabs, GROUPS.items(), strict=False):
         else:
             render_picker(ks)
 
-st.caption("Targets: " + (", ".join(f"{n}× {cat[k].name}" for k, n in target.items()) or "none selected"))
+summary.caption("Targets: " + (", ".join(f"{n}× {cat[k].name}" for k, n in target.items()) or "none selected"))
 
 def reset_targets():
     """Clear every target entry (counts and ticks); results already on screen are left alone."""
+    st.session_state["collapse_picker"] = False
     for key in list(st.session_state):
         if key.startswith("n_"):
             st.session_state[key] = 0
@@ -372,17 +384,25 @@ def reset_targets():
 
 
 job = st.session_state.get("job")
-running = job is not None and job.running
-b1, b2, b3, _ = st.columns([1, 1, 1.2, 5.8])
-if b1.button("Optimise", type="primary", disabled=not target or running):
-    sc = Scenario(civ=civ, map_name=map_name, start_vills=int(vills), horizon_s=int(horizon),
-                  no_idle_tc=no_idle,
-                  start_res={"Food": food, "Wood": wood, "Gold": gold, "Stone": stone}, target=target)
-    job = st.session_state["job"] = Job(sc, beam, stage_ls, final_ls, workers, warm)
-    running = True
-if b2.button("Stop", disabled=not running) and job:
+pending = st.session_state.get("pending_sc")  # a clicked Optimise waiting for the UI to redraw first
+running = pending is not None or (job is not None and job.running)
+with bar:
+    row = st.container(horizontal=True)  # buttons keep their natural width at any window size
+    optimise_clicked = row.button("Optimise", type="primary", disabled=not target or running)
+    stop_clicked = row.button("Stop", disabled=not running)
+    row.button("Reset targets", on_click=reset_targets, disabled=not target)
+if optimise_clicked:
+    # Redraw first (picker collapsed, buttons greyed out); the search starts on the next run.
+    st.session_state["pending_sc"] = Scenario(
+        civ=civ, map_name=map_name, start_vills=int(vills), horizon_s=int(horizon), no_idle_tc=no_idle,
+        start_res={"Food": food, "Wood": wood, "Gold": gold, "Stone": stone}, target=target)
+    st.session_state["collapse_picker"] = True
+    st.rerun()
+if pending is not None:
+    del st.session_state["pending_sc"]
+    job = st.session_state["job"] = Job(pending, beam, stage_ls, final_ls, workers, warm)
+if stop_clicked and job:
     job.stop_flag.set()
-b3.button("Reset targets", on_click=reset_targets, disabled=not target)
 
 # ---------------------------------------------------------------- live view
 if job is not None:

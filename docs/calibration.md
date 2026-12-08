@@ -78,4 +78,6 @@ Source: user-supplied tables from the r/aoe2 thread "Let's talk about chickens" 
   The thread shows a Mill adds little over a long walk; the model shows a gain of roughly 10%, which the Mill's cost must beat.
 - Civ hunting bonuses are not applied to chickens (only the all-food bonuses).
 - Build walk (user): a building costs a 10 s walk to the site, except houses and farms, or when another building of the same type is already being built. Builders return to work with no walk back.
+- Construction time with n builders (wiki, user-supplied): `3t / (n + 2)`, so 1 builder takes t, 2 take 0.75t, 3 take 0.6t, 4 take 0.5t. The walk is added on top. The beam tries 1/3/6 builders for Town Centers and 5/10/15 for Castles (`BUILDER_OPTIONS`).
+- Simulation steps on a 5 s grid (`GRID_S`) so results do not depend on how a wait is split; `replay` is lenient (skips actions that became unreachable) and `replay_timed` pins recorded times.
 - Rot 0.25/s, max 5 gatherers per deer (user-specified).
