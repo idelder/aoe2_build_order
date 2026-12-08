@@ -17,13 +17,17 @@ from aoe2opt.search import optimize, timeline
 
 class _DropNoContext(logging.Filter):
     """Parallel search workers (spawned on Windows) re-import this script outside a Streamlit session, which
-    makes Streamlit log a harmless "missing ScriptRunContext" warning per call."""
+    makes Streamlit log harmless "missing ScriptRunContext" / "Session state does not function" warnings."""
 
     def filter(self, record):
-        return "missing ScriptRunContext" not in record.getMessage()
+        msg = record.getMessage()
+        return not any(p in msg for p in ("missing ScriptRunContext", "Session state does not function",
+                                          "to view a Streamlit app"))
 
 
-logging.getLogger("streamlit.runtime.scriptrunner_utils.script_run_context").addFilter(_DropNoContext())
+for _name in ("streamlit", "streamlit.runtime.scriptrunner_utils.script_run_context",
+              "streamlit.runtime.state.session_state_proxy"):
+    logging.getLogger(_name).addFilter(_DropNoContext())
 
 st.set_page_config(page_title="AoE2 Build Order Optimiser", layout="wide")
 
@@ -159,6 +163,11 @@ def gantt(events, cat, start_vills=3):
         n = r.builders if r.builders == r.builders and r.builders else 1  # NaN-safe
         dur = builder_time(it.time, n) if it.kind == "building" else it.time
         start = r.time_s + ((r.walk_s or 0.0) if it.kind == "building" else 0.0)  # construction begins after the walk
+        if it.kind == "building" and r.walk_s:
+            rows.append(dict(name="Villager walking", kind="villager walking", start=r.time_s, end=start))
+        if it.kind == "building" and r.back_s == r.back_s and r.back_s:  # r.back_s is NaN when not set
+            rows.append(dict(name="Villager walking", kind="villager walking", start=start + dur,
+                             end=start + dur + r.back_s))
         rows.append(dict(name=it.name, kind=it.kind, start=start, end=start + dur))
         if it.kind == "age":
             ages.append((start + dur, it.name, n_vills))

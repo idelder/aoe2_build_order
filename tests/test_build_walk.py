@@ -41,3 +41,29 @@ def test_builder_returns_to_work_without_a_walk_back():
     done = max(e[0] for e in s.ev)
     sim.advance(s, done)
     assert s.vills["wood_tc"] == 3
+
+
+def test_military_building_builders_walk_back_unless_building_again():
+    sim = Sim(Scenario(civ="Vikings", target={"age_feudal": 1}))
+    s = sim.make_state(("wood_tc",) * 3)
+    s.res = [5000.0] * 4
+    s.techs.add("age_feudal")
+    s.own["age_feudal"] = 1
+    sim.issue(s, "barracks")
+    built = min(e[0] for e in s.ev if e[2] == EV_BLD)
+    sim.advance(s, built)
+    assert s.vills["wood_tc"] == 2  # still walking back to the wood
+    sim.advance(s, built + BUILD_WALK_S)
+    assert s.vills["wood_tc"] == 3
+
+    s2 = sim.make_state(("wood_tc",) * 3)
+    s2.res = [5000.0] * 4
+    s2.techs.add("age_feudal")
+    s2.own["age_feudal"] = 1
+    sim.issue(s2, "barracks")
+    built = min(e[0] for e in s2.ev if e[2] == EV_BLD)
+    sim.advance(s2, built + 1.0)
+    t0 = s2.t
+    sim.issue(s2, "archery_range")  # the next task is a building: no walk to it
+    done = min(e[0] for e in s2.ev if e[2] == EV_BLD)
+    assert abs(done - t0 - sim.items["archery_range"].time) < 1e-6

@@ -55,7 +55,7 @@ from .params import (
 )
 
 EPS = 1e-7
-EVENT_COLS = ["time_s", "item", "key", "count", "src", "n_vill", "train_s", "walk_s", "builders"]
+EVENT_COLS = ["time_s", "item", "key", "count", "src", "n_vill", "train_s", "walk_s", "builders", "back_s"]
 IDLE_PEN = 4.0  # objective seconds charged per second the Town Center sits idle
 SPEND_PEN = 0.002  # objective seconds per resource spent (tie-breaker only)
 MOVE_PEN = 0.5  # objective seconds per group of villagers moved between two tasks at once
@@ -64,7 +64,9 @@ BEAM_IDLE_WEIGHT = 0.0  # beam heuristic knob: resource-equivalents per idle TC 
 # 150-villager boom: idle falls (2089 s -> 1031 s) but the finish gets slower (2244 s -> 2362 s), so it is off.
 GRID_S = 5.0  # time grid the simulator steps on (see Sim.advance)
 RI = {r: i for i, r in enumerate(RES)}
-EV_BLD, EV_RET, EV_TECH, EV_VARR, EV_LURE, EV_DEER = 0, 1, 2, 3, 4, 5
+EV_BLD, EV_RET, EV_TECH, EV_VARR, EV_LURE, EV_DEER, EV_BACK = 0, 1, 2, 3, 4, 5, 6
+# buildings put up at the resource itself: their builders start gathering there with no walk back
+RESOURCE_BUILDINGS = frozenset({"town_center", "lumber_camp", "mining_camp", *MILL_KEYS})
 # food per animal, rot per second per carcass (non-boar carcasses rot 0.25/s)
 ANIMALS = {"sheep": (SHEEP_FOOD, CARCASS_ROT), "boar": (BOAR_FOOD, BOAR_ROT), "deer": (DEER_FOOD, CARCASS_ROT),
            "chicken": (CHICKEN_FOOD, CHICKEN_ROT)}
@@ -419,7 +421,7 @@ class Sim:
                     food = self.farm_food(s)
                     s.left["farm"] += food
                     s.farm_total += food
-            elif kind in (EV_RET, EV_VARR):
+            elif kind in (EV_RET, EV_VARR, EV_BACK):
                 s.vills[key] = s.vills.get(key, 0) + 1
             elif kind == EV_LURE:
                 s.alive["boar"] += 1
@@ -452,6 +454,12 @@ class Sim:
         """No walk to the site for houses and farms, or while another building of the same type is going up
         (the builders are already there)."""
         return key in BUILD_WALK_EXEMPT or any(e[2] == EV_BLD and e[3] == key for e in s.ev)
+
+    def _pool(self, s):
+        """Builders that finished a building and are walking back to their resources; they can be sent
+        straight to the next building instead (no walk between buildings)."""
+        back = self.map.build_walk_s
+        return sorted(e for e in s.ev if e[2] == EV_BACK and e[0] - back <= s.t + EPS)
 
     def has_building(self, s, key) -> bool:
         """Is `key` built? Any Mill type satisfies a requirement for "mill"."""
@@ -532,7 +540,8 @@ class Sim:
             blocked = not self._prereq_ok(s, it)
             if not blocked and it.pop and s.pop + 1 > self.pop_cap(s):
                 blocked = True
-            if not blocked and it.kind == "building" and not any(v > 0 for v in s.vills.values()):
+            if not blocked and it.kind == "building" and not any(v > 0 for v in s.vills.values()) \
+                    and not self._pool(s):
                 blocked = True
             if blocked:
                 if nxt is None:
@@ -577,14 +586,27 @@ class Sim:
         s.own[k] = s.own.get(k, 0) + 1
         s.spent += sum(cost.values())
         if it.kind == "building":
-            walk = 0.0 if self._no_build_walk(s, k) else self.map.build_walk_s
-            n = max(1, min(int(src or 1), sum(s.vills.values())))
-            dur = builder_time(it.time, n) + walk
-            self._push(s, s.t + dur, EV_BLD, k)
-            for _ in range(n):
+            want = max(1, int(src or 1))
+            pool = self._pool(s)[:want]
+            for e in pool:
+                s.ev.remove(e)
+            if pool:
+                heapq.heapify(s.ev)
+            groups = [e[3] for e in pool]
+            for _ in range(min(want - len(groups), sum(s.vills.values()))):
                 g = max((c, v) for v, c in s.vills.items() if c > 0)[1]
                 s.vills[g] -= 1
-                self._push(s, s.t + dur, EV_RET, g)
+                groups.append(g)
+            n = len(groups)
+            walk = 0.0 if pool or self._no_build_walk(s, k) else self.map.build_walk_s
+            dur = builder_time(it.time, n) + walk
+            self._push(s, s.t + dur, EV_BLD, k)
+            if k in RESOURCE_BUILDINGS or k in BUILD_WALK_EXEMPT:
+                for g in groups:
+                    self._push(s, s.t + dur, EV_RET, g)
+            else:  # the builders walk back to their resources, unless the next task is another building
+                for g in groups:
+                    self._push(s, s.t + dur + self.map.build_walk_s, EV_BACK, g)
         else:
             work = it.time / self.speed_at(s, it)
             fl = s.free[it.at]
@@ -896,11 +918,13 @@ def _events(sim: Sim, s: State) -> pd.DataFrame:
     rows = []
     vills = sim.start_vills
     ends: dict[str, list] = {}  # when each building type under construction finishes (for the walk rule)
+    back = sim.map.build_walk_s
+    pool: list[dict] = []  # builders of non-resource buildings walking back to their resources
     for t, k, src in _hist_list(s.hist):
         if k == "init":
             continue
         row = {"time_s": round(t, 1), "key": k, "count": 1, "src": src if k == "villager" else None,
-               "n_vill": None, "train_s": None, "walk_s": None, "builders": None}
+               "n_vill": None, "train_s": None, "walk_s": None, "builders": None, "back_s": None}
         if k == "move":
             row["item"] = f"Move villager {source_label(src)}"
         elif k == "lure":
@@ -911,9 +935,24 @@ def _events(sim: Sim, s: State) -> pd.DataFrame:
             if it.kind == "building":
                 n = int(src or 1)
                 row["builders"] = n
-                no_walk = k in BUILD_WALK_EXEMPT or any(e > t + EPS for e in ends.get(k, ()))
-                row["walk_s"] = 0.0 if no_walk else sim.map.build_walk_s
-                ends.setdefault(k, []).append(t + builder_time(it.time, n) + row["walk_s"])
+                want, reused = n, 0
+                for p in sorted((p for p in pool if p["n"] > 0 and p["end"] <= t + EPS < p["end"] + back),
+                                key=lambda p: p["end"]):
+                    take = min(want, p["n"])
+                    p["n"] -= take
+                    want -= take
+                    reused += take
+                    if p["n"] == 0:  # everyone left for the next building: the walk back stops there
+                        p["row"]["back_s"] = round(t - p["end"], 1)
+                    if not want:
+                        break
+                no_walk = reused > 0 or k in BUILD_WALK_EXEMPT or any(e > t + EPS for e in ends.get(k, ()))
+                row["walk_s"] = 0.0 if no_walk else back
+                end = t + builder_time(it.time, n) + row["walk_s"]
+                ends.setdefault(k, []).append(end)
+                if k not in RESOURCE_BUILDINGS and k not in BUILD_WALK_EXEMPT:
+                    row["back_s"] = back
+                    pool.append({"end": end, "n": n, "row": row})
                 if n > 1:
                     row["item"] += f" ({n} builders)"
             if k == "villager":
