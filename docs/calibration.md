@@ -58,6 +58,14 @@ Per-civ economy bonuses the converter could not express are listed in `Civ.unmod
 - 140 food per deer, first arrival 180 s (scout must find sheep first), then one every 60 s.
 - 4 deer on Arabia (deer), 3 on Arena (both user-specified), 1 tile walk.
 
+## Boar lure timing and Black Forest (assumptions)
+- Boars have to be scouted, so on Arabia and Arena the earliest lure is 60 s into the game (`FIRST_LURE_S`, user). A lure
+  requested earlier waits until 60 s.
+- **Black Forest**: wiki gives 8 sheep, 6 berry bushes, 2 boars, 4 deer and mines per player. Assumed: boars are visible
+  from the start (no lure delay), deer are scout-pushed as on Arabia, and berries, mines and the woodline are about
+  12 tiles away (a 15 s walk). The woodline is unlimited. Stragglers (the few trees by the Town Center) are the same
+  short walk and amount on every map (user).
+
 ## Chickens (Arabia (chickens) map)
 Source: user-supplied tables from the r/aoe2 thread "Let's talk about chickens" (1jyvkae); the page itself could not be fetched.
 - 7 chickens (wiki: 6-8) x 75 food (wiki Wild Chicken page), all present from the start.

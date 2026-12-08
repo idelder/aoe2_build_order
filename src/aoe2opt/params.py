@@ -73,6 +73,7 @@ CHICKEN_GATHER_CAP = 2  # villagers per chicken: two villagers empty one in a si
 DEER_FIRST_S = 180.0  # ASSUMPTION (user): the scout finds sheep first, so the first deer arrives at ~3:00 ...
 DEER_GAP_S = 60.0  # ... and another one roughly every minute after that (user)
 LURE_S = 30.0  # ASSUMPTION: seconds a villager is away luring one boar to the Town Center
+FIRST_LURE_S = 60.0  # ASSUMPTION (user): boars are not scouted until about a minute in, except on Black Forest
 SWITCH_WALK_S = 10.0  # walk penalty when a villager is moved between resources
 # Player-facing names for resource tasks (anything not listed is its key with underscores as spaces)
 SOURCE_LABELS = {"wood_tc": "straggler trees", "wood": "woodline"}
@@ -100,6 +101,7 @@ class MapPreset:
     dist: dict = field(default_factory=lambda: dict(DEFAULT_DIST))  # tiles to drop-off
     # source -> (building, tiles): once that building exists the source drops off there at the shorter distance
     near_dropoff: dict = field(default_factory=dict)
+    first_lure_s: float = FIRST_LURE_S  # earliest time a boar can be lured (it must be scouted first)
 
 
 DEFAULT_MAP = "Arabia (deer)"
@@ -125,6 +127,17 @@ MAPS = {
         dist={**DEFAULT_DIST, "chicken": CHICKEN_TC_DIST},
         # Optional: once a chicken Mill is built the chickens drop off there instead of at the Town Center.
         near_dropoff={"chicken": (CHICKEN_MILL, CHICKEN_MILL_DIST)}),
+    "Black Forest": MapPreset(
+        "Black Forest",
+        # Wiki (Black Forest): each player has 8 sheep, 6 berry bushes, 2 boars, 4 deer, mines. Stragglers (the few
+        # trees by the Town Center) are as on Arabia on every map (user). The forest woodline is unlimited but a
+        # bit further away. ASSUMPTIONS: boars are visible from the start (first_lure_s = 0), deer are scout-pushed
+        # like Arabia, and berries, mines and the woodline are ~12 tiles away (a 15 s walk, user).
+        caps={"sheep": 800, "berries": 750, "boar": 680, "deer": 560, "wood_tc": 625,
+              "farm": None, "wood": None, "gold": None, "stone": None},
+        walk_s={"sheep": 8, "berries": 15, "boar": 1, "deer": 1, "farm": 5, "wood_tc": 3,
+                "wood": 15, "gold": 15, "stone": 15},
+        first_lure_s=0.0),
     "Arena": MapPreset(
         "Arena",
         caps={"sheep": 0, "berries": 1000,         "boar": 340, "deer": 420, "wood_tc": 400,

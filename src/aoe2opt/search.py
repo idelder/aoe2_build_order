@@ -621,7 +621,11 @@ class Sim:
         return s.lures < self.n_boars and any(n > 0 for n in s.vills.values())
 
     def lure(self, s):
-        """A villager leaves its source, lures a boar to the Town Center, then hunts it."""
+        """A villager leaves its source, lures a boar to the Town Center, then hunts it.
+
+        Boars have to be scouted first, so on most maps the earliest lure is `first_lure_s` into the game."""
+        if s.t < self.map.first_lure_s:
+            self.advance(s, self.map.first_lure_s)
         src = max(s.vills.items(), key=lambda kv: kv[1])[0]
         s.vills[src] -= 1
         s.lures += 1

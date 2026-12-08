@@ -17,7 +17,7 @@ Extra arguments go to Streamlit, e.g. `aoe2-gui --server.port 8599 --server.head
 | Control | Meaning |
 |---|---|
 | Civilisation | All 56 civs; their unit/tech availability and economy/cost bonuses are applied. |
-| Map | Resource layout and walking distances: **Arabia (deer)** (4 scout-pushed deer), **Arabia (chickens)** (7 wild chickens about a 10 s walk from the Town Center, no deer; the optimiser may build a chicken Mill beside them, which cuts the walk to 2 tiles), and Arena. |
+| Map | Resource layout and walking distances: **Arabia (deer)** (4 scout-pushed deer), **Arabia (chickens)** (7 wild chickens about a 10 s walk from the Town Center, no deer; the optimiser may build a chicken Mill beside them, which cuts the walk to 2 tiles), **Black Forest** (unlimited forest woodline, a 15 s walk away; same stragglers as Arabia; boars known from the start), and Arena. On the other maps boars cannot be lured before 1:00. |
 | Starting villagers, Food/Wood/Gold/Stone | Starting state (defaults: 3 villagers, 200 food, 200 wood, 100 gold, 200 stone). |
 | Max game time | The search gives up beyond this. Raise it for very large targets (Imperial armies). |
 | No idle Town Center | On by default. The simulator keeps the TC producing villagers whenever it can, and the optimiser heavily penalises idle TC seconds. Turn it off to see the purest fastest-finish order, which may leave the TC idle. |
