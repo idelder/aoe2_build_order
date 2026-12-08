@@ -1,0 +1,338 @@
+"""Live AoE2 build order optimiser GUI:  streamlit run app.py"""
+import html
+import threading
+import time
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+from aoe2opt.catalog import build_catalog, civ_names, resolve_targets
+from aoe2opt.icons import data_uri, prefetch
+from aoe2opt.model import add_map_buildings
+from aoe2opt.params import MAPS, Scenario
+from aoe2opt.search import optimize, timeline
+
+st.set_page_config(page_title="AoE2 Build Order Optimiser", layout="wide")
+
+CAT_COLOURS = {"unit": "#d9534f", "building": "#8d6e63", "tech": "#5b8def", "age": "#e0b030"}
+
+
+@st.cache_resource(show_spinner="Downloading icons...")
+def load_catalog(civ: str):
+    cat = build_catalog(civ)
+    paths = prefetch(cat)
+    tier_of = {it.data_id: it for it in cat.values() if it.kind == "unit"}
+    uris = {}
+    for k, p in paths.items():
+        it = cat[k]
+        unit = tier_of.get(it.unit_id) if it.unit_id is not None else it  # upgrade techs -> their unit
+        fallback = unit.base if unit is not None and unit.base else None  # tiers fall back to the base unit
+        uris[k] = data_uri(p) or (data_uri(paths.get(fallback)) if fallback else None)
+    return cat, uris
+
+
+class Job:
+    def __init__(self, sc, beam, stage_ls, final_ls, workers=1, warm=False):
+        self.lock = threading.Lock()
+        self.stop_flag = threading.Event()
+        self.phase, self.fin, self.events, self.partial = "Starting", None, None, True
+        self.version, self.error, self.sc = 0, None, sc
+        self.started = time.time()
+        self.finished = None
+        self.thread = threading.Thread(target=self._run, args=(beam, stage_ls, final_ls, workers, warm),
+                                       daemon=True)
+        self.thread.start()
+
+    def _cb(self, phase, fin, events, partial):
+        with self.lock:
+            self.phase = phase
+            if events is not None:
+                self.fin, self.events, self.partial = fin, events, partial
+            self.version += 1
+
+    def _run(self, beam, stage_ls, final_ls, workers, warm):
+        try:
+            res = optimize(self.sc, beam_widths=(beam,), ls_seconds=final_ls, stage_ls_seconds=stage_ls,
+                           cb=self._cb, stop=self.stop_flag.is_set, workers=workers,
+                           warm_start_staged=warm)
+            with self.lock:
+                if res.finish_s is None and not self.stop_flag.is_set():
+                    self.error = ("No complete build order found - the list shown is only a partial "
+                                  "sub-goal. Raise max game time or beam width.")
+                self.phase = "Stopped" if self.stop_flag.is_set() else "Done"
+                if res.finish_s is not None:
+                    self.fin, self.events, self.partial = res.finish_s, res.events, False
+                self.version += 1
+        except Exception as e:  # surfaced in the UI
+            with self.lock:
+                self.error = f"{type(e).__name__}: {e}"
+        self.finished = time.time()
+
+    def snapshot(self):
+        with self.lock:
+            return self.phase, self.fin, self.events, self.partial, self.version, self.error
+
+    @property
+    def running(self):
+        return self.thread.is_alive()
+
+
+def mmss(s):
+    s = int(round(s))
+    return f"{s // 60}:{s % 60:02d}"
+
+
+def build_order_html(events, cat, uris, targets, start_vills=3):
+    rows = []
+    n_vills = start_vills
+    for _, r in events.iterrows():
+        k = r.key
+        if k in ("move", "lure"):
+            rows.append(f"<div class='row dim'><span class='t'>{mmss(r.time_s)}</span>"
+                        f"<span class='ic'>↪</span><span>{html.escape(r['item'])}</span></div>")
+            continue
+        uri = uris.get(k)
+        img = (f"<img src='{uri}' width=28 height=28>" if uri else
+               f"<span class='ph'>{html.escape(cat[k].name[:2])}</span>")
+        if k == "villager":
+            n_vills = int(r.n_vill)
+            label = (f"Villager <b>#{n_vills}</b> <span class='rally'>rally → {html.escape(str(r.src))}"
+                     f" (walk {r.walk_s:.0f}s)</span>")
+            cls = "row dim"
+        elif cat[k].kind == "age":
+            label = f"<b>{html.escape(cat[k].name)}</b> click <span class='rally'>({n_vills} villagers)</span>"
+            cls = "row age"
+        else:
+            label = html.escape(r["item"])
+            cls = "row tgt" if k in targets else "row"
+        rows.append(f"<div class='{cls}'><span class='t'>{mmss(r.time_s)}</span>"
+                    f"<span class='ic'>{img}</span><span>{label}</span></div>")
+    css = ("<style>.bo{max-height:560px;overflow-y:auto;border:1px solid #444;border-radius:6px;padding:4px}"
+           ".row{display:flex;align-items:center;gap:8px;padding:2px 6px;border-bottom:1px solid #2a2a2a}"
+           ".row.dim{opacity:.7}.row.tgt{background:#3a2f12;font-weight:600}"
+           ".row.age{background:#2f2a12;border-left:3px solid #e0b030}"
+           ".rally{color:#9ab;font-size:12px}"
+           ".t{width:46px;font-family:monospace}.ic{width:30px;text-align:center}"
+           ".ph{display:inline-block;width:28px;height:28px;line-height:28px;background:#555;border-radius:4px;"
+           "font-size:12px}</style>")
+    return css + "<div class='bo'>" + "".join(rows) + "</div>"
+
+
+GANTT_COLOURS = {**CAT_COLOURS, "villager training": "#6fa8dc", "villager walking": "#b6d7a8"}
+
+
+def gantt(events, cat, start_vills=3):
+    g = events[~events.key.isin(["move", "lure"])].copy()
+    if g.empty:
+        return None
+    rows = []
+    n_vills = start_vills
+    ages = []
+    for r in g.itertuples():
+        if r.key == "villager":
+            n_vills = int(r.n_vill)
+            rows.append(dict(name="Villager training", kind="villager training", start=r.time_s,
+                             end=r.time_s + r.train_s))
+            rows.append(dict(name="Villager walking", kind="villager walking", start=r.time_s + r.train_s,
+                             end=r.time_s + r.train_s + r.walk_s))
+            continue
+        it = cat[r.key]
+        rows.append(dict(name=it.name, kind=it.kind, start=r.time_s, end=r.time_s + it.time))
+        if it.kind == "age":
+            ages.append((r.time_s + it.time, it.name, n_vills))
+    d = pd.DataFrame(rows)
+    d["Start"] = pd.to_datetime(d.start, unit="s")
+    d["End"] = pd.to_datetime(d.end, unit="s")
+    order = d.groupby("name").start.min().sort_values().index.tolist()
+    fig = px.timeline(d, x_start="Start", x_end="End", y="name", color="kind",
+                      color_discrete_map=GANTT_COLOURS, category_orders={"name": order})
+    fig.update_xaxes(tickformat="%M:%S")
+    fig.update_yaxes(autorange="reversed", title=None)
+    for t, name, n in ages:  # age-up arrival markers
+        x = pd.to_datetime(t, unit="s")
+        fig.add_shape(type="line", x0=x, x1=x, y0=0, y1=1, yref="paper",
+                      line=dict(color="#e0b030", width=1, dash="dash"))
+        fig.add_annotation(x=x, y=1, yref="paper", text=f"{name} {mmss(t)} · {n} vills at click", showarrow=False,
+                           yanchor="bottom", font=dict(size=10, color="#e0b030"))
+    fig.update_layout(height=max(320, 22 * len(order) + 80), margin=dict(l=0, r=0, t=30, b=0),
+                      legend_title_text="")
+    return fig
+
+
+RES_COLOURS = {"Food": "#d9534f", "Wood": "#8d6e63", "Gold": "#e0b030", "Stone": "#9e9e9e"}
+
+
+def eco_chart(tl):
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+
+    x = pd.to_datetime(tl.time_s, unit="s")
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06,
+                        row_heights=[0.5, 0.5],
+                        subplot_titles=("Resources: stockpile (solid) and total gathered (dotted)",
+                                        "Villagers by task"))
+    for r, colour in RES_COLOURS.items():
+        fig.add_trace(go.Scatter(x=x, y=tl[f"stock_{r}"].round(0), name=f"{r} stock",
+                                 line=dict(color=colour), mode="lines", line_shape="hv"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=x, y=tl[f"gathered_{r}"].round(0), name=f"{r} gathered",
+                                 line=dict(color=colour, dash="dot"), mode="lines",
+                                 line_shape="hv"), row=1, col=1)
+    vcols = [c for c in tl.columns if c.startswith("v_")]
+    for c in vcols:
+        name = ("training / walking / building" if c == "v_walking_building"
+                else c[2:].replace("_", " "))
+        fig.add_trace(go.Scatter(x=x, y=tl[c], name=name, stackgroup="v", mode="lines",
+                                 line_shape="hv", line=dict(width=0.5)), row=2, col=1)
+    fig.add_trace(go.Scatter(x=x, y=tl["total_vills"], name="Total villagers", mode="lines",
+                             line_shape="hv", line=dict(color="white", width=2, dash="dot")), row=2, col=1)
+    fig.update_xaxes(tickformat="%M:%S", hoverformat="%M:%S", showspikes=True, spikemode="across",
+                     spikethickness=1)
+    fig.update_layout(hovermode="x unified", height=640, margin=dict(l=0, r=0, t=40, b=0),
+                      legend=dict(orientation="h", y=-0.08))
+    return fig
+
+
+# ---------------------------------------------------------------- sidebar
+with st.sidebar:
+    st.header("Starting conditions")
+    civ = st.selectbox("Civilisation", civ_names(), index=civ_names().index("Vikings"))
+    map_name = st.selectbox("Map", list(MAPS))
+    vills = st.number_input("Starting villagers", 1, 10, 3)
+    c1, c2 = st.columns(2)
+    food = c1.number_input("Food", 0, 2000, 200, step=50)
+    wood = c2.number_input("Wood", 0, 2000, 200, step=50)
+    gold = c1.number_input("Gold", 0, 2000, 100, step=50)
+    stone = c2.number_input("Stone", 0, 2000, 200, step=50)
+    horizon = st.number_input("Max game time (s)", 300, 6000, 3000, step=60)
+    no_idle = st.checkbox("No idle Town Center", value=True,
+                          help="Keeps the TC producing villagers whenever it would otherwise be idle; "
+                               "idle seconds are heavily penalised by the optimiser.")
+    st.header("Search effort")
+    beam = st.slider("Beam width", 10, 100, 30,
+                     help="Wider explores more build orders. Raise it (and 'Final refine') if no solution is "
+                          "found or the result looks poor.")
+    warm = st.checkbox("Also try staged search (warm start)", value=False,
+                       help="Experimental: also runs the age-by-age search and keeps the better result after "
+                            "refinement. It tends to rush the age-ups and was not consistently better.")
+    stage_ls = st.slider("Staged-search per-stage refine (s)", 0, 60, 10, disabled=not warm)
+    final_ls = st.slider("Final refine (s)", 0, 900, 120,
+                         help="Seconds spent improving the best build order. More time usually finds a faster one.")
+    workers = st.slider("Parallel workers (final refine)", 1, 8, 1,
+                        help="Several seeded searches per round; not clearly better in testing, so off by default.")
+
+cat, uris = load_catalog(civ)
+st.title("AoE2 Build Order Optimiser")
+
+# ---------------------------------------------------------------- targets
+st.subheader("Target end state")
+GROUPS = {
+    "Units": [k for k, it in cat.items() if it.kind == "unit" and k != "villager" and it.base is None],
+    "Buildings": [k for k, it in cat.items()
+                  if it.kind == "building" and k not in ("house", "farm", "town_center")],
+    "Technologies": [k for k, it in cat.items() if it.kind == "tech"],
+    "Ages": [k for k, it in cat.items() if it.kind == "age"],
+}
+BUILDING_ORDER = ["town_center", "mill", "lumber_camp", "mining_camp", "barracks", "archery_range", "stable",
+                  "blacksmith", "market", "siege_workshop", "monastery", "university", "castle"]
+
+
+def by_building(ks):
+    """Group item keys by the building that produces them, in a familiar building order."""
+    groups: dict[str, list] = {}
+    for k in ks:
+        groups.setdefault(cat[k].at or "", []).append(k)
+    order = sorted(groups, key=lambda b: (BUILDING_ORDER.index(b) if b in BUILDING_ORDER else 99, b))
+    return [(cat[b].name if b in cat else "Other", groups[b]) for b in order]
+
+
+target = {}
+
+
+def render_picker(ks):
+    cols = st.columns(6)
+    for i, k in enumerate(ks):
+        with cols[i % 6]:
+            uri = uris.get(k)
+            img = f"<img src='{uri}' width=36 style='vertical-align:middle'> " if uri else ""
+            st.markdown(f"{img}<span style='font-size:13px'>{html.escape(cat[k].name)}</span>",
+                        unsafe_allow_html=True)
+            if cat[k].kind in ("tech", "age"):
+                n = int(st.checkbox("Research", key=f"c_{civ}_{k}"))
+            else:
+                n = st.number_input("count", 0, 100 if cat[k].kind == "unit" else 5, 0,
+                                    key=f"n_{civ}_{k}", label_visibility="collapsed")
+            if n:
+                target[k] = n
+
+
+tabs = st.tabs(list(GROUPS))
+for tab, (gname, ks) in zip(tabs, GROUPS.items(), strict=False):
+    with tab:
+        if gname in ("Units", "Technologies"):
+            for bname, bks in by_building(ks):
+                st.markdown(f"**{bname}**")
+                render_picker(bks)
+        else:
+            render_picker(ks)
+
+st.caption("Targets: " + (", ".join(f"{n}× {cat[k].name}" for k, n in target.items()) or "none selected"))
+
+job = st.session_state.get("job")
+running = job is not None and job.running
+b1, b2, _ = st.columns([1, 1, 6])
+if b1.button("Optimise", type="primary", disabled=not target or running):
+    sc = Scenario(civ=civ, map_name=map_name, start_vills=int(vills), horizon_s=int(horizon),
+                  no_idle_tc=no_idle,
+                  start_res={"Food": food, "Wood": wood, "Gold": gold, "Stone": stone}, target=target)
+    job = st.session_state["job"] = Job(sc, beam, stage_ls, final_ls, workers, warm)
+    running = True
+if b2.button("Stop", disabled=not running) and job:
+    job.stop_flag.set()
+
+# ---------------------------------------------------------------- live view
+if job is not None:
+    sc = job.sc
+    jcat, juris = load_catalog(sc.civ)
+    jcat = dict(jcat)
+    add_map_buildings(jcat, None)  # berry/chicken Mills appear in build orders but are not picker targets
+    juris = {**juris, **{k: juris.get("mill") for k in jcat if k not in juris}}
+    head = st.empty()
+    body = st.empty()
+    seen, tick = -1, 0
+    while True:
+        phase, fin, events, partial, version, error = job.snapshot()
+        alive = job.running
+        elapsed = (job.finished or time.time()) - job.started
+        with head.container():
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Best so far (sub-goal)" if partial else "Best finish time",
+                      mmss(fin) if fin is not None else "-")
+            m2.metric("Status", phase)
+            m3.metric("Elapsed", f"{elapsed:.0f}s")
+            if error:
+                st.error(error)
+        if events is not None and version != seen:
+            seen = version
+            tick += 1
+            with body.container():
+                left, right = st.columns([2, 3])
+                with left:
+                    st.markdown("**Build order**")
+                    st.markdown(build_order_html(events, jcat, juris, resolve_targets(sc.target, jcat),
+                                                 sc.start_vills),
+                                unsafe_allow_html=True)
+                with right:
+                    st.markdown("**Timeline**")
+                    fig = gantt(events, jcat, sc.start_vills)
+                    if fig is not None:
+                        st.plotly_chart(fig, width="stretch", key=f"g{tick}")
+                genome = events.attrs.get("genome")
+                if genome is not None:
+                    tl = timeline(sc, genome)
+                    if not tl.empty:
+                        st.markdown("**Economy** - move the mouse along the timeline")
+                        st.plotly_chart(eco_chart(tl), width="stretch", key=f"e{tick}")
+        if not alive:
+            break
+        time.sleep(0.6)

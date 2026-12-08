@@ -1,0 +1,4118 @@
+{
+ "Armenians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "mule_cart",
+    "resource": "all",
+    "multiplier": 0.75,
+    "flat_delta": null,
+    "from_age": "dark",
+    "raw": "Mule Carts cost -25%"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Mule Cart technology effects +40%"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Naval civilization",
+   "Mule Carts cost -25%",
+   "Mule Cart technology effects +40%",
+   "Spearman- and Militia-line upgrades (except Man-at-Arms) available one age earlier",
+   "First Fortified Church receives a free Relic",
+   "Galley-line and Dromons fire an additional projectile",
+   "Unique Unit:",
+   "Composite Bowman (Foot Archer), Warrior Priest (Infantry)",
+   "Unique Techs:",
+   "Cilician Fleet (Demolition Ships +20% blast radius; Galley-line and Dromons +1 range)",
+   "Fereters (Infantry (except Spearman-line) +30 HP; Warrior Priests heal +100% faster)",
+   "Team Bonus:",
+   "Infantry +2 line of sight"
+  ]
+ },
+ "Aztecs": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 50,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": [
+    "Start with +50 gold"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 3,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": [
+    "Villagers carry +3"
+   ]
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [
+   {
+    "building": "military_production",
+    "multiplier": 1.15,
+    "from_age": "dark",
+    "raw": "Military Units train +15% faster"
+   }
+  ],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Monk civilization",
+   "Start with +50 gold",
+   "Villagers carry +3",
+   "Military Units train +15% faster",
+   "Monks gain +5 HP for each researched Monastery technology",
+   "Unique Unit:",
+   "Jaguar Warrior (Infantry)",
+   "Unique Techs:",
+   "Atlatl (Skirmishers +1 attack, +1 range)",
+   "Garland Wars (Infantry +4 attack)",
+   "Team Bonus:",
+   "Relics generate +33% gold"
+  ]
+ },
+ "Bengalis": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Mahayana",
+    "age": "imperial",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Villagers and Monks take -10% population space",
+    "raw": "Mahayana (Villagers and Monks take -10% population space)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Town Centers spawn 2 Villagers when the next Age is reached"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Trade Units generate +10% food in addition to gold"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Elephant and Naval civilization",
+   "Town Centers spawn 2 Villagers when the next Age is reached",
+   "Cavalry +2 attack vs. Skirmishers",
+   "Elephant Units receive -25% bonus damage and are more resistant to conversion",
+   "Monks +3 melee/+3 pierce armor",
+   "Ships regenerate 15 HP per minute",
+   "Unique Unit:",
+   "Ratha (Mounted Archer)",
+   "Unique Techs:",
+   "Paiks (Rathas and Elephant Units attack +20% faster)",
+   "Mahayana (Villagers and Monks take -10% population space)",
+   "Team Bonus:",
+   "Trade Units generate +10% food in addition to gold"
+  ]
+ },
+ "Berbers": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.1,
+   "notes": "+5% in Dark Age, +10% from Feudal Age",
+   "raw": [
+    "Villagers move +5% faster in Dark Age, +10% faster starting in Feudal Age"
+   ]
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "stable_units",
+    "multiplier": 0.85,
+    "resource": "all",
+    "from_age": "castle",
+    "raw": "Stable Units cost -15/20% in Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "stable_units",
+    "multiplier": 0.8,
+    "resource": "all",
+    "from_age": "imperial",
+    "raw": "Stable Units cost -15/20% in Castle/Imperial Age"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry and Naval civilization",
+   "Villagers move +5% faster in Dark Age, +10% faster starting in Feudal Age",
+   "Stable Units cost -15/20% in Castle/Imperial Age",
+   "Ships move +10% faster",
+   "Unique Units:",
+   "Camel Archer (Mounted Archer), Genitour (Mounted Skirmisher)",
+   "Unique Techs:",
+   "Kasbah (Team Castles work +25% faster)",
+   "Maghrebi Camels (Camel Units regenerate 15 HP per minute)",
+   "Team Bonus:",
+   "Genitour available at the Archery Range starting in Castle Age"
+  ]
+ },
+ "Bohemians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "blacksmith|university",
+    "resource": "wood",
+    "multiplier": null,
+    "flat_delta": "see raw",
+    "from_age": "dark",
+    "raw": "Blacksmiths and Universities cost -100 wood"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Gold/Stone Mining + Shaft Mining techs",
+    "effect": "free",
+    "age": "any",
+    "raw": "Mining Camp technologies free"
+   }
+  ],
+  "unique_techs": [
+   {
+    "name": "Hussite Reforms",
+    "age": "imperial",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Monks and Monastery technologies gold cost is replaced by food cost",
+    "raw": "Hussite Reforms (Monks and Monastery technologies gold cost is replaced by food cost)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Fervor and Sanctity affect Villagers"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Markets work +80% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Gunpowder and Monk civilization",
+   "Mining Camp technologies free",
+   "Blacksmiths and Universities cost -100 wood",
+   "Spearman-line deals +25% bonus damage",
+   "Fervor and Sanctity affect Villagers",
+   "Chemistry and Hand Cannoneer available in Castle Age",
+   "Unique Units:",
+   "Hussite Wagon (Siege Gunpowder Unit), Houfnice (Siege Gunpowder Unit)",
+   "Unique Techs:",
+   "Wagenburg Tactics (Gunpowder Units move +10% faster)",
+   "Hussite Reforms (Monks and Monastery technologies gold cost is replaced by food cost)",
+   "Team Bonus:",
+   "Markets work +80% faster"
+  ]
+ },
+ "Britons": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "sheep",
+    "multiplier": 1.25,
+    "from_age": "dark",
+    "notes": "shepherds",
+    "raw": "Shepherds work +25% faster"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "town_center",
+    "resource": "wood",
+    "multiplier": 0.5,
+    "flat_delta": null,
+    "from_age": "castle",
+    "raw": "Town Centers cost -50% wood starting in Castle Age"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [
+   {
+    "raw": "Archery Ranges work +10% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Foot Archer civilization",
+   "Shepherds work +25% faster",
+   "Town Centers cost -50% wood starting in Castle Age",
+   "Foot Archers +1/+2 range in Castle/Imperial Age",
+   "Unique Unit:",
+   "Longbowman (Foot Archer)",
+   "Unique Techs:",
+   "Yeomen (Foot Archers and Skirmisher-line +1 range; Watch Tower-line +2 attack)",
+   "Warwolf (Trebuchets deal blast damage and are more accurate)",
+   "Team Bonus:",
+   "Archery Ranges work +10% faster"
+  ]
+ },
+ "Bulgarians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "town_center",
+    "resource": "stone",
+    "multiplier": 0.5,
+    "flat_delta": null,
+    "from_age": null,
+    "raw": "Town Centers cost -50% stone"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Man-at-Arms/Long Swordsman/Two-Handed Swordsman/Champion",
+    "effect": "free",
+    "age": "any",
+    "raw": "Militia-line upgrades free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Blacksmith and Siege Workshop technologies cost -50% food"
+   },
+   {
+    "raw": "Can build Krepost in Castle Age"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Blacksmiths work +80% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Cavalry civilization",
+   "Militia-line upgrades free",
+   "Blacksmith and Siege Workshop technologies cost -50% food",
+   "Town Centers cost -50% stone",
+   "Can build Krepost in Castle Age",
+   "Unique Unit:",
+   "Konnik (Cavalry)",
+   "Unique Techs:",
+   "Stirrups (Cavalry attacks +33% faster)",
+   "Bagains (Militia-line +5 melee armor)",
+   "Team Bonus:",
+   "Blacksmiths work +80% faster"
+  ]
+ },
+ "Burgundians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Burgundian Vineyards",
+    "age": "castle",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Farmers slowly generate gold in addition to food",
+    "raw": "Burgundian Vineyards (Farmers slowly generate gold in addition to food)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Economic upgrades available one age earlier and cost -40% food"
+   },
+   {
+    "raw": "Stable technologies cost -50%"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Relics generate food in addition to gold"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry civilization",
+   "Economic upgrades available one age earlier and cost -40% food",
+   "Stable technologies cost -50%",
+   "Cavalier upgrade available in Castle Age",
+   "Gunpowder Units +25% attack",
+   "Unique Units:",
+   "Coustillier (Cavalry), Flemish Militia (Infantry)",
+   "Unique Techs:",
+   "Burgundian Vineyards (Farmers slowly generate gold in addition to food)",
+   "Flemish Revolution (All existing Villagers are transformed to Flemish Militia)",
+   "Team Bonus:",
+   "Relics generate food in addition to gold"
+  ]
+ },
+ "Burmese": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Double-Bit Axe/Bow Saw/Two-Man Saw",
+    "effect": "free",
+    "age": "any",
+    "raw": "Lumber Camp technologies free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Monastery technologies cost -50%"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Cavalry civilization",
+   "Lumber Camp technologies free",
+   "Infantry +1/+2/+3 attack in Feudal/Castle/Imperial Age",
+   "Battle Elephants +1 melee/+1 pierce armor",
+   "Monastery technologies cost -50%",
+   "Unique Unit:",
+   "Arambai (Ranged Mounted Unit)",
+   "Unique Techs:",
+   "Manipur Cavalry (Cavalry +4 attack vs. Ranged Soldiers)",
+   "Howdah (Battle Elephants +1 melee/+1 pierce armor)",
+   "Team Bonus:",
+   "Relics visible on the map at the start of the game"
+  ]
+ },
+ "Byzantines": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 0.67,
+    "gold": 0.67
+   },
+   "time_multiplier": 1,
+   "notes": "Imperial Age only; -33% (source does not specify resources; applied to both)",
+   "raw": [
+    "Advancing to Imperial Age costs -33%"
+   ]
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "camel_rider|skirmisher|spearman_line",
+    "multiplier": 0.75,
+    "resource": "all",
+    "from_age": "dark",
+    "raw": "Camel Riders, Skirmishers and Spearman-line cost -25%"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Defensive civilization",
+   "Buildings +10/20/30/40% HP in Dark/Feudal/Castle/Imperial Age",
+   "Camel Riders, Skirmishers and Spearman-line cost -25%",
+   "Town Watch, Town Patrol free",
+   "Advancing to Imperial Age costs -33%",
+   "Fire Ships and Dromons attack +25% faster",
+   "Unique Unit:",
+   "Cataphract (Cavalry)",
+   "Unique Techs:",
+   "Greek Fire (Fire Ships +1 range; Dromons and Bombard Towers increased blast radius)",
+   "Logistica (Cataphracts and Varangian Guards deal trample damage)",
+   "Team Bonus:",
+   "Monks heal +100% faster"
+  ]
+ },
+ "Celts": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "wood",
+    "multiplier": 1.15,
+    "from_age": "dark",
+    "notes": "",
+    "raw": "Lumberjacks work +15% faster"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Livestock animals within Celt unit line of sight cannot be stolen"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Siege Workshops work +20% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Siege civilization",
+   "Lumberjacks work +15% faster",
+   "Livestock animals within Celt unit line of sight cannot be stolen",
+   "Infantry moves +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age",
+   "Siege Weapons attack +25% faster",
+   "Unique Unit:",
+   "Woad Raider (Infantry)",
+   "Unique Techs:",
+   "Stronghold (Castles and Watch Tower-line attack +33% faster; Castles heal allied Infantry in a 7 tile radius)",
+   "Furor Celtica (Siege Weapons +40% HP)",
+   "Team Bonus:",
+   "Siege Workshops work +20% faster"
+  ]
+ },
+ "Chinese": {
+  "start": {
+   "food": -200,
+   "wood": -50,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 3,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": [
+    "Start with +3 Villagers, but -50 wood and -200 food"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Technologies cost -5/10/15% in Feudal/Castle/Imperial Age"
+   },
+   {
+    "raw": "Town Centers +7 line of sight and provide +15 population space"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Farms +10% food"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Archer and Gunpowder civilization",
+   "Start with +3 Villagers, but -50 wood and -200 food",
+   "Technologies cost -5/10/15% in Feudal/Castle/Imperial Age",
+   "Town Centers +7 line of sight and provide +15 population space",
+   "Fire Lancers and Fire Ships move +5/10% faster in Castle/Imperial Age",
+   "Unique Unit:",
+   "Chu Ko Nu (Foot Archer), Dragon Ship (Warship)",
+   "Unique Techs:",
+   "Great Wall (Walls, Watch Tower-line and Bombard Towers +30% HP)",
+   "Rocketry (Scorpions, Rocket Carts and Lou Chuans +25% attack; Lou Chuans fire rockets)",
+   "Team Bonus:",
+   "Farms +10% food"
+  ]
+ },
+ "Cumans": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "archery_range|stable",
+    "resource": "wood",
+    "multiplier": null,
+    "flat_delta": "see raw",
+    "from_age": "dark",
+    "raw": "Archery Ranges and Stables cost -75 wood"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Steppe Husbandry",
+    "age": "castle",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Scout Cavalry-line, Steppe Lancers and Cavalry Archers train +100% faster",
+    "raw": "Steppe Husbandry (Scout Cavalry-line, Steppe Lancers and Cavalry Archers train +100% faster)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "One additional Town Center can be built in Feudal Age"
+   },
+   {
+    "raw": "Siege Workshop and Battering Ram available in Feudal Age; Capped Ram available in Castle Age"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry civilization",
+   "One additional Town Center can be built in Feudal Age",
+   "Mounted Units move +5/10/15% faster in Feudal/Castle/Imperial Age",
+   "Archery Ranges and Stables cost -75 wood",
+   "Siege Workshop and Battering Ram available in Feudal Age; Capped Ram available in Castle Age",
+   "Unique Unit:",
+   "Kipchak (Mounted Archer)",
+   "Unique Techs:",
+   "Steppe Husbandry (Scout Cavalry-line, Steppe Lancers and Cavalry Archers train +100% faster)",
+   "Cuman Mercenaries (All team members can train 5 free Elite Kipchaks per Castle)",
+   "Team Bonus:",
+   "Palisade Walls +33% HP"
+  ]
+ },
+ "Danes": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "all_food",
+    "multiplier": 1.05,
+    "from_age": "dark",
+    "notes": "drop-off bonus",
+    "raw": "Fishing Ships and Villagers drop off +5% food"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Loot 25% of the resource cost of each destroyed building"
+   },
+   {
+    "raw": "Barracks and Siege Workshop upgrades cost -66% gold"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Siege civilization",
+   "Fishing Ships and Villagers drop off +5% food",
+   "Loot 25% of the resource cost of each destroyed building",
+   "Barracks and Siege Workshop upgrades cost -66% gold",
+   "Varangian Guards and Longships move +10% faster",
+   "Unique Units:",
+   "Jomsviking (Infantry)",
+   "Unique Techs:",
+   "Hamask (Infantry deal more damage as they lose HP)",
+   "Northmen's Fury (Mangonel-line and Catapult Galleons +1 range; Siege Weapons and Siege Warships +40% attack vs buildings)",
+   "Team Bonus:",
+   "Siege Weapons +2 line of sight"
+  ]
+ },
+ "Dravidians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "+200 wood on each age advance",
+   "raw": [
+    "Receive +200 wood when advancing to the next Age"
+   ]
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "siege_weapons",
+    "multiplier": 0.67,
+    "resource": "wood",
+    "from_age": "dark",
+    "raw": "Siege Weapons cost -33% wood"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Fishermen and Fishing Ships carry +15"
+   },
+   {
+    "raw": "Barracks technologies cost -50%"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Docks provide +5 population space"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Naval civilization",
+   "Fishermen and Fishing Ships carry +15",
+   "Receive +200 wood when advancing to the next Age",
+   "Skirmishers and Elephant Archers attack +25% faster",
+   "Barracks technologies cost -50%",
+   "Siege Weapons cost -33% wood",
+   "Unique Units:",
+   "Urumi Swordsman (Infantry), Thirisadai (Warship)",
+   "Unique Techs:",
+   "Medical Corps (Elephant Units regenerate 30 HP per minute)",
+   "Wootz Steel (Infantry and Cavalry attacks ignore armor)",
+   "Team Bonus:",
+   "Docks provide +5 population space"
+  ]
+ },
+ "Ethiopians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "+100 food and +100 gold each age advance (refund-style, not a discount)",
+   "raw": [
+    "Receive +100 gold and +100 food when advancing to the next Age"
+   ]
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Pikeman",
+    "effect": "free",
+    "age": "any",
+    "raw": "Pikeman upgrade free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Archer civilization",
+   "Receive +100 gold and +100 food when advancing to the next Age",
+   "Foot Archers attack +18% faster",
+   "Pikeman upgrade free",
+   "Unique Unit:",
+   "Shotel Warrior (Infantry)",
+   "Unique Techs:",
+   "Royal Heirs (Shotel Warriors and Camel Riders receive -3 damage from Mounted Units)",
+   "Torsion Engines (Siege Workshop Units' blast radius increased)",
+   "Team Bonus:",
+   "Outposts +3 line of sight and cost no stone"
+  ]
+ },
+ "Franks": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "berries",
+    "multiplier": 1.15,
+    "from_age": "dark",
+    "notes": "\"Foragers\" = berry gatherers",
+    "raw": "Foragers work +15% faster"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "castle",
+    "resource": "all",
+    "multiplier": 0.85,
+    "flat_delta": null,
+    "from_age": "castle",
+    "raw": "Castles cost -15/25% in Castle/Imperial Age"
+   },
+   {
+    "building": "castle",
+    "resource": "all",
+    "multiplier": 0.75,
+    "flat_delta": null,
+    "from_age": "imperial",
+    "raw": "Castles cost -15/25% in Castle/Imperial Age"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Horse Collar/Heavy Plow/Crop Rotation",
+    "effect": "free",
+    "age": "any",
+    "raw": "Mill technologies free"
+   }
+  ],
+  "unique_techs": [
+   {
+    "name": "Chivalry",
+    "age": "imperial",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Stables work +40% faster",
+    "raw": "Chivalry (Stables work +40% faster)"
+   }
+  ],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry civilization",
+   "Foragers work +15% faster",
+   "Mill technologies free",
+   "Mounted Units +20% HP starting in Feudal Age",
+   "Castles cost -15/25% in Castle/Imperial Age",
+   "Unique Unit:",
+   "Throwing Axeman (Infantry)",
+   "Unique Techs:",
+   "Ordonnance Companies (Mounted Crossbowmen cost -40% gold)",
+   "Chivalry (Stables work +40% faster)",
+   "Team Bonus:",
+   "Knight-line +2 line of sight"
+  ]
+ },
+ "Georgians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "Starts with a Mule Cart (drop-off building)",
+   "raw": [
+    "Start with a Mule Cart"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Aznauri Cavalry",
+    "age": "imperial",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Mounted Units take -20% population space",
+    "raw": "Aznauri Cavalry (Mounted Units take -20% population space)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Fortified Churches provide Villagers in a 9 tiles radius with +10% work rate"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Defensive and Cavalry civilization",
+   "Start with a Mule Cart",
+   "Units and buildings receive -15% damage when located on higher elevation",
+   "Mounted Units regenerate 2/8/14 HP per minute in Feudal/Castle/Imperial Age",
+   "Fortified Churches provide Villagers in a 9 tiles radius with +10% work rate",
+   "Unique Unit:",
+   "Monaspa (Cavalry)",
+   "Unique Techs:",
+   "Svan Towers (Fortifications +2 attack; Watch Tower-line deals pass through damage)",
+   "Aznauri Cavalry (Mounted Units take -20% population space)",
+   "Team Bonus:",
+   "Building repairs cost -25%"
+  ]
+ },
+ "Goths": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "infantry",
+    "multiplier": 0.85,
+    "resource": "all",
+    "from_age": "dark",
+    "raw": "Infantry costs -15/20/25/30% in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "infantry",
+    "multiplier": 0.8,
+    "resource": "all",
+    "from_age": "feudal",
+    "raw": "Infantry costs -15/20/25/30% in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "infantry",
+    "multiplier": 0.75,
+    "resource": "all",
+    "from_age": "castle",
+    "raw": "Infantry costs -15/20/25/30% in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "infantry",
+    "multiplier": 0.7,
+    "resource": "all",
+    "from_age": "imperial",
+    "raw": "Infantry costs -15/20/25/30% in Dark/Feudal/Castle/Imperial Age"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Loom",
+    "effect": "free",
+    "age": "dark",
+    "raw": "Loom is researched instantly"
+   }
+  ],
+  "unique_techs": [
+   {
+    "name": "Perfusion",
+    "age": "imperial",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Barracks work +100% faster",
+    "raw": "Perfusion (Barracks work +100% faster)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Hunters carry +15; hunted animals last +20% longer"
+   },
+   {
+    "raw": "+10 population space in Imperial Age"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Barracks work +20% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry civilization",
+   "Loom is researched instantly",
+   "Hunters carry +15; hunted animals last +20% longer",
+   "Infantry costs -15/20/25/30% in Dark/Feudal/Castle/Imperial Age",
+   "Infantry +1/+2/+3 attack vs. buildings in Feudal/Castle/Imperial Age",
+   "+10 population space in Imperial Age",
+   "Unique Unit:",
+   "Huskarl (Infantry)",
+   "Unique Techs:",
+   "Anarchy (Huskarls can be trained at Barracks)",
+   "Perfusion (Barracks work +100% faster)",
+   "Team Bonus:",
+   "Barracks work +20% faster"
+  ]
+ },
+ "Gurjaras": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "2 extra forage bushes",
+   "raw": [
+    "Start with 2 Forage Bushes"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Kshatriyas",
+    "age": "castle",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Military Units cost -25% food",
+    "raw": "Kshatriyas (Military Units cost -25% food)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Can garrison livestock in Mills to passively produce food"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Camel and Elephant Units train +25% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry and Camel civilization",
+   "Start with 2 Forage Bushes",
+   "Can garrison livestock in Mills to passively produce food",
+   "Mounted Units deal +20/30/40% bonus damage in Feudal/Castle/Imperial Age",
+   "Unique Units:",
+   "Chakram Thrower (Infantry), Shrivamsha Rider (Cavalry), Camel Scout (Cavalry)",
+   "Unique Techs:",
+   "Kshatriyas (Military Units cost -25% food)",
+   "Frontier Guards (Camel Riders and Elephant Archers +4 melee armor)",
+   "Team Bonus:",
+   "Camel and Elephant Units train +25% faster"
+  ]
+ },
+ "Hindustanis": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": null,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": [
+    "Villagers cost -8/13/18/23% in Dark/Feudal/Castle/Imperial Age"
+   ],
+   "cost_multiplier_by_age": {
+    "dark": 0.92,
+    "feudal": 0.87,
+    "castle": 0.82,
+    "imperial": 0.77
+   }
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Grand Trunk Road",
+    "age": "castle",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "All gold income +10% faster; Market trading fee reduced to 10%",
+    "raw": "Grand Trunk Road (All gold income +10% faster; Market trading fee reduced to 10%)"
+   }
+  ],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Camel and Gunpowder civilization",
+   "Villagers cost -8/13/18/23% in Dark/Feudal/Castle/Imperial Age",
+   "Camel Riders attack +20% faster",
+   "Gunpowder Units +1 melee/+1 pierce armor",
+   "Can build Caravanserai in Imperial Age",
+   "Unique Units:",
+   "Ghulam (Infantry), Imperial Camel Rider (Cavalry)",
+   "Unique Techs:",
+   "Grand Trunk Road (All gold income +10% faster; Market trading fee reduced to 10%)",
+   "Shatagni (Hand Cannoneers +2 range)",
+   "Team Bonus:",
+   "Scout Cavalry-line and Camel Units +2 attack vs. buildings"
+  ]
+ },
+ "Huns": {
+  "start": {
+   "food": 0,
+   "wood": -100,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "No houses needed; starts with -100 wood",
+   "raw": [
+    "Do not need houses, but start with -100 wood"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "cavalry_archer",
+    "multiplier": 0.9,
+    "resource": "all",
+    "from_age": "castle",
+    "raw": "Cavalry Archers cost -10/20% in Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "cavalry_archer",
+    "multiplier": 0.8,
+    "resource": "all",
+    "from_age": "imperial",
+    "raw": "Cavalry Archers cost -10/20% in Castle/Imperial Age"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [
+   {
+    "raw": "Stables work +20% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry civilization",
+   "Do not need houses, but start with -100 wood",
+   "Cavalry Archers cost -10/20% in Castle/Imperial Age",
+   "Trebuchets fire more accurately at units and small targets",
+   "On Nomadic maps, the first Town Center spawns a scouting Horse",
+   "Unique Unit:",
+   "Tarkan (Cavalry)",
+   "Unique Techs:",
+   "Marauders (Tarkans can be trained at Stables)",
+   "Atheism (Enemy Relics generate -50% resources; Wonder and Relic victory takes +100 years)",
+   "Team Bonus:",
+   "Stables work +20% faster"
+  ]
+ },
+ "Incas": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "all",
+    "resource": "stone",
+    "multiplier": 0.85,
+    "flat_delta": null,
+    "from_age": "dark",
+    "raw": "Buildings cost -15% stone"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "military",
+    "multiplier": 0.85,
+    "resource": "food",
+    "from_age": "dark",
+    "raw": "Military Units cost -15/20/25/30% food in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "military",
+    "multiplier": 0.8,
+    "resource": "food",
+    "from_age": "feudal",
+    "raw": "Military Units cost -15/20/25/30% food in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "military",
+    "multiplier": 0.75,
+    "resource": "food",
+    "from_age": "castle",
+    "raw": "Military Units cost -15/20/25/30% food in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "military",
+    "multiplier": 0.7,
+    "resource": "food",
+    "from_age": "imperial",
+    "raw": "Military Units cost -15/20/25/30% food in Dark/Feudal/Castle/Imperial Age"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Houses and Settlements provide +5 population space"
+   },
+   {
+    "raw": "Villagers affected by Infantry Blacksmith upgrades starting in Castle Age"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry civilization",
+   "Houses and Settlements provide +5 population space",
+   "Buildings cost -15% stone",
+   "Military Units cost -15/20/25/30% food in Dark/Feudal/Castle/Imperial Age",
+   "Villagers affected by Infantry Blacksmith upgrades starting in Castle Age",
+   "Unique Units:",
+   "Kamayuk (Infantry)",
+   "Unique Techs:",
+   "Andean Sling (Skirmishers and Slingers no minimum range; Slingers +1 attack)",
+   "Fabric Shields (Kamayuks, Slingers and Champi Warriors +1 melee/+1 pierce armor)",
+   "Team Bonus:",
+   "Start with a free Llama"
+  ]
+ },
+ "Italians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 0.85,
+    "gold": 0.85
+   },
+   "time_multiplier": 1,
+   "notes": "all ages; -15%",
+   "raw": [
+    "Advancing to the next Age costs -15%"
+   ]
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "gunpowder",
+    "multiplier": 0.8,
+    "resource": "all",
+    "from_age": "imperial",
+    "raw": "Gunpowder Units cost -20%"
+   },
+   {
+    "unit_or_line": "fishing_ship",
+    "multiplier": 0.85,
+    "resource": "all",
+    "from_age": "dark",
+    "raw": "Fishing Ships cost -15%"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Silk Road",
+    "age": "castle",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Trade Units cost -50%",
+    "raw": "Silk Road (Trade Units cost -50%)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Dock and University technologies cost -25%"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Archer and Naval civilization",
+   "Advancing to the next Age costs -15%",
+   "Foot Archers and Condottieri +1 melee/+1 pierce armor",
+   "Dock and University technologies cost -25%",
+   "Gunpowder Units cost -20%",
+   "Fishing Ships cost -15%",
+   "Unique Units:",
+   "Genoese Crossbowman (Foot Archer), Condottiero (Infantry)",
+   "Unique Techs:",
+   "Silk Road (Trade Units cost -50%)",
+   "Pirotechnia (Hand Cannoneers deal +15% pass through damage and are more accurate)",
+   "Team Bonus:",
+   "Condottiero available at the Barracks in Imperial Age"
+  ]
+ },
+ "Japanese": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "fish",
+    "multiplier": 1.05,
+    "from_age": "dark",
+    "notes": "fishing ships; +10%/+15%/+20% in Feudal/Castle/Imperial",
+    "raw": "Fishing Ships work +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age; +100% HP"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "mill|lumber_camp|mining_camp",
+    "resource": "all",
+    "multiplier": 0.5,
+    "flat_delta": null,
+    "from_age": "dark",
+    "raw": "Mills, Lumber- and Mining Camps cost -50%"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry civilization",
+   "Mills, Lumber- and Mining Camps cost -50%",
+   "Infantry attacks +33% faster starting in Feudal Age",
+   "Cavalry Archers +2 attack vs. Ranged Soldiers (except Skirmishers)",
+   "Fishing Ships work +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age; +100% HP",
+   "Unique Unit:",
+   "Samurai (Infantry)",
+   "Unique Techs:",
+   "Yasama (Watch Tower-line fires additional arrows)",
+   "Kataparuto (Trebuchets attack and pack/unpack faster)",
+   "Team Bonus:",
+   "Galley-line +4 line of sight"
+  ]
+ },
+ "Jurchens": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Meat of hunted and livestock animals doesn't decay"
+   },
+   {
+    "raw": "Siege and Fortification upgrades cost -75% wood and research +100% faster"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry and Gunpowder civilization",
+   "Meat of hunted and livestock animals doesn't decay",
+   "Mounted Units and Fire Lancers attack +25% faster starting in Feudal Age",
+   "Siege Engineers available in Castle Age",
+   "Siege and Fortification upgrades cost -75% wood and research +100% faster",
+   "Units receive -50% friendly fire damage",
+   "Unique Units:",
+   "Iron Pagoda (Cavalry), Grenadier (Gunpowder Unit)",
+   "Unique Techs:",
+   "Fortified Bastions (Fortifications regenerate 500 HP per minute)",
+   "Thunderclap Bombs (Rocket Carts, Grenadiers and Lou Chuans detonate when defeated; projectiles produce additional explosions)",
+   "Team Bonus:",
+   "Gunpowder Units +2 line of sight"
+  ]
+ },
+ "Khitans": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Pastures replace Farms"
+   },
+   {
+    "raw": "Skirmishers, Spearman-, and Scout Cavalry-line train and upgrade +15% faster"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Cavalry civilization",
+   "Pastures replace Farms",
+   "Melee attack upgrade effects are doubled",
+   "Skirmishers, Spearman-, and Scout Cavalry-line train and upgrade +15% faster",
+   "Heavy Cavalry Archer upgrade available in Castle Age and costs -50%",
+   "Unique Units:",
+   "Liao Dao (Infantry), Mounted Trebuchet (Siege Cavalry)",
+   "Unique Techs:",
+   "Lamellar Armor (Infantry and Skirmishers reflect 25% melee damage back to the attacker)",
+   "Ordo Cavalry (Cavalry regenerates HP in combat)",
+   "Team Bonus:",
+   "Infantry +2 attack vs. Ranged Soldiers"
+  ]
+ },
+ "Khmer": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "No buildings required to advance to the next Age or to unlock other buildings"
+   },
+   {
+    "raw": "Farmers don't require Mills or Town Centers to drop off food"
+   },
+   {
+    "raw": "Villagers can garrison in Houses"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Siege and Elephant civilization",
+   "No buildings required to advance to the next Age or to unlock other buildings",
+   "Farmers don't require Mills or Town Centers to drop off food",
+   "Villagers can garrison in Houses",
+   "Battle Elephants move +10% faster",
+   "Unique Unit:",
+   "Ballista Elephant (Siege Cavalry)",
+   "Unique Techs:",
+   "Tusk Swords (Battle Elephants +3 attack)",
+   "Double Crossbow (Ballista Elephants and Scorpions fire an additional projectile)",
+   "Team Bonus:",
+   "Scorpions +1 range"
+  ]
+ },
+ "Koreans": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "stone",
+    "multiplier": 1.2,
+    "from_age": "dark",
+    "notes": "",
+    "raw": "Stone miners work +20% faster"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "ranged_soldiers|infantry",
+    "multiplier": 0.5,
+    "resource": "wood",
+    "from_age": "dark",
+    "raw": "Ranged Soldiers and Infantry cost -50% wood"
+   },
+   {
+    "unit_or_line": "warships",
+    "multiplier": 0.8,
+    "resource": "wood",
+    "from_age": "dark",
+    "raw": "Warships cost -20% wood"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Defensive and Naval civilization",
+   "Stone miners work +20% faster",
+   "Ranged Soldiers and Infantry cost -50% wood",
+   "Archer armor and tower upgrades free (Bombard Tower requires Chemistry)",
+   "Warships cost -20% wood",
+   "Unique Units:",
+   "War Wagon (Mounted Archer), Turtle Ship (Warship)",
+   "Unique Techs:",
+   "Eupseong (Watch Tower-line +2 range)",
+   "Shinkichon (Rocket Carts and Turtle Ships +1 range, fire additional projectiles)",
+   "Team Bonus:",
+   "Villagers +3 line of sight"
+  ]
+ },
+ "Lithuanians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Each Town Center provides +100 food"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry and Monk civilization",
+   "Each Town Center provides +100 food",
+   "Spearman-line and Skirmisher-line move +10% faster",
+   "Each garrisoned Relic provides +1 attack to Knight-line and Leitis (maximum +4)",
+   "Unique Units:",
+   "Leitis (Cavalry), Winged Hussar (Cavalry)",
+   "Unique Techs:",
+   "Hill Forts (Town Centers +3 range)",
+   "Tower Shields (Spearman-line and Skirmishers +2 pierce armor)",
+   "Team Bonus:",
+   "Monasteries work +20% faster"
+  ]
+ },
+ "Magyars": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "scout_cavalry_line",
+    "multiplier": 0.85,
+    "resource": "all",
+    "from_age": "dark",
+    "raw": "Scout Cavalry-line costs -15%"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Villagers defeat wolves with one strike"
+   },
+   {
+    "raw": "Melee attack upgrades free"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Mounted Archers train +25% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry civilization",
+   "Villagers defeat wolves with one strike",
+   "Scout Cavalry-line costs -15%",
+   "Melee attack upgrades free",
+   "Unique Unit:",
+   "Magyar Huszar (Cavalry)",
+   "Unique Techs:",
+   "Corvinian Army (Magyar Huszar gold cost is replaced by additional food cost)",
+   "Recurve Bow (Mounted Archers +1 attack, +1 range)",
+   "Team Bonus:",
+   "Mounted Archers train +25% faster"
+  ]
+ },
+ "Malay": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 0.602,
+   "notes": "\"+66% faster\" -> research time x1/1.66 ~ 0.60",
+   "raw": [
+    "Advancing to the next Age is +66% faster"
+   ]
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Fish Traps cost -33% and provide +200% food"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Naval civilization",
+   "Advancing to the next Age is +66% faster",
+   "Infantry armor upgrades free",
+   "Battle Elephants cost -25/35% in Castle/Imperial Age",
+   "Fish Traps cost -33% and provide +200% food",
+   "Unique Unit:",
+   "Karambit Warrior (Infantry)",
+   "Unique Techs:",
+   "Thalassocracy (Docks are upgraded to Harbors)",
+   "Forced Levy (Militia-line gold cost is replaced by additional food cost)",
+   "Team Bonus:",
+   "Docks +6 line of sight"
+  ]
+ },
+ "Malians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "gold",
+    "multiplier": 1.1,
+    "from_age": "dark",
+    "notes": "drop-off bonus",
+    "raw": "Villagers drop off +10% more gold"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "all",
+    "resource": "wood",
+    "multiplier": 0.85,
+    "flat_delta": null,
+    "from_age": "dark",
+    "raw": "Buildings cost -15% wood"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry civilization",
+   "Buildings cost -15% wood",
+   "Villagers drop off +10% more gold",
+   "Barracks Units +1/+2/+3 pierce armor in Feudal/Castle/Imperial Age",
+   "Unique Unit:",
+   "Gbeto (Infantry)",
+   "Unique Techs:",
+   "Tigui (Town Centers fire arrows without garrison)",
+   "Farimba (Cavalry +5 attack)",
+   "Team Bonus:",
+   "Universities work +80% faster"
+  ]
+ },
+ "Mapuche": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "berries",
+    "multiplier": 1.25,
+    "from_age": "dark",
+    "notes": "drop-off bonus for foragers",
+    "raw": "Foragers drop off +25% food"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Settlements can train Spearman-line and Skirmishers"
+   },
+   {
+    "raw": "Mounted Units generate +3 gold when defeating military units"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry and Counter-Units civilization",
+   "Foragers drop off +25% food",
+   "Settlements can train Spearman-line and Skirmishers",
+   "Infantry, Slingers and Skirmishers +5/10/15 HP in Feudal/Castle/Imperial Age",
+   "Mounted Units generate +3 gold when defeating military units",
+   "Enemy Castles are revealed on the map",
+   "Unique Units:",
+   "Kona (Cavalry), Bolas Rider (Mounted Archer)",
+   "Unique Techs:",
+   "Malon (Bolas Riders, Slingers, and Skirmishers deal pass through damage)",
+   "Butalmapu (Team Castle Unique Units and Bolas Riders cost -15%)",
+   "Team Bonus:",
+   "Spearman-line and Skirmishers +2 line of sight"
+  ]
+ },
+ "Mayans": {
+  "start": {
+   "food": -50,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 1,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": [
+    "Start with +1 Villager, but -50 food"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "foot_archer",
+    "multiplier": 0.9,
+    "resource": "all",
+    "from_age": "feudal",
+    "raw": "Foot Archers cost -10/20/30% in Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "foot_archer",
+    "multiplier": 0.8,
+    "resource": "all",
+    "from_age": "castle",
+    "raw": "Foot Archers cost -10/20/30% in Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "foot_archer",
+    "multiplier": 0.7,
+    "resource": "all",
+    "from_age": "imperial",
+    "raw": "Foot Archers cost -10/20/30% in Feudal/Castle/Imperial Age"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Resources last +15% longer"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Archer civilization",
+   "Start with +1 Villager, but -50 food",
+   "Resources last +15% longer",
+   "Foot Archers cost -10/20/30% in Feudal/Castle/Imperial Age",
+   "Unique Unit:",
+   "Plumed Archer (Foot Archer)",
+   "Unique Techs:",
+   "Hul'che Javelineers (Skirmishers fire an additional projectile)",
+   "Holcans (Eagle Warriors +40 HP)",
+   "Team Bonus:",
+   "Walls cost -50%"
+  ]
+ },
+ "Mongols": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "boar_deer_hunt",
+    "multiplier": 1.4,
+    "from_age": "dark",
+    "notes": "\"Hunters\" - source does not enumerate which animals",
+    "raw": "Hunters work +40% faster"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry Archer civilization",
+   "Hunters work +40% faster",
+   "Cavalry Archers attack +25% faster",
+   "Scout Cavalry-line and Steppe Lancers +20/30% HP in Castle/Imperial Age",
+   "Unique Unit:",
+   "Mangudai (Mounted Archer)",
+   "Unique Techs:",
+   "Nomads (Lost Houses do not decrease population space)",
+   "Drill (Siege Workshop Units move +50% faster)",
+   "Team Bonus:",
+   "Scout Cavalry-line +2 line of sight"
+  ]
+ },
+ "Muisca": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "settlement",
+    "resource": "all",
+    "multiplier": 0.67,
+    "flat_delta": null,
+    "from_age": "dark",
+    "raw": "Settlements cost -33% and heal nearby units"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "gold": 0.5
+   },
+   "time_multiplier": 1,
+   "notes": "-50% gold. Source help text says \"next Age\"; fandom Imperial Age page lists it under Imperial Age -- verify which ages",
+   "raw": [
+    "Advancing to the next Age costs -50% gold"
+   ]
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Caravan/Guilds",
+    "effect": "free",
+    "age": "any",
+    "raw": "Caravan, Guilds free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Natural gold sources last +15% longer"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Archer and Monk civilization",
+   "Advancing to the next Age costs -50% gold",
+   "Settlements cost -33% and heal nearby units",
+   "Champi Warriors and Archery Range Units +1/2/3 melee armor in Feudal/Castle/Imperial Age",
+   "Monks regain faith +50% faster",
+   "Caravan, Guilds free",
+   "Unique Units:",
+   "Guecha Warrior (Skirmisher), Temple Guard (Infantry)",
+   "Unique Techs:",
+   "Herbalism (Archer-line and Champi Warriors move +15% faster)",
+   "Huaracas (Slingers +1 range; train +50% faster)",
+   "Team Bonus:",
+   "Natural gold sources last +15% longer"
+  ]
+ },
+ "Persians": {
+  "start": {
+   "food": 50,
+   "wood": 50,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": [
+    "Start with +50 wood and +50 food"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [
+   {
+    "building": "town_center|dock",
+    "multiplier": 1.05,
+    "from_age": "dark",
+    "raw": "Town Centers and Docks +100% HP and work +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "building": "town_center|dock",
+    "multiplier": 1.1,
+    "from_age": "feudal",
+    "raw": "Town Centers and Docks +100% HP and work +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "building": "town_center|dock",
+    "multiplier": 1.15,
+    "from_age": "castle",
+    "raw": "Town Centers and Docks +100% HP and work +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age"
+   },
+   {
+    "building": "town_center|dock",
+    "multiplier": 1.2,
+    "from_age": "imperial",
+    "raw": "Town Centers and Docks +100% HP and work +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age"
+   }
+  ],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Kamandaran",
+    "age": "castle",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Archer-line gold cost replaced by additional wood cost",
+    "raw": "Kamandaran (Archer-line gold cost replaced by additional wood cost)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Can build Caravanserai in Imperial Age"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry civilization",
+   "Start with +50 wood and +50 food",
+   "Town Centers and Docks +100% HP and work +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age",
+   "Parthian Tactics available in Castle Age",
+   "Can build Caravanserai in Imperial Age",
+   "Unique Units:",
+   "War Elephant (Cavalry), Savar (Cavalry)",
+   "Unique Techs:",
+   "Kamandaran (Archer-line gold cost replaced by additional wood cost)",
+   "Citadels (Castles +4 attack, +3 vs. Rams, +3 vs. Infantry and receive -25% bonus damage)",
+   "Team Bonus:",
+   "Knight-line +2 attack vs. Ranged Soldiers"
+  ]
+ },
+ "Poles": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Folwark replaces Mill"
+   },
+   {
+    "raw": "Villagers regenerate 10/15/20 HP in Feudal/Castle/Imperial Age"
+   },
+   {
+    "raw": "Stone Miners generate gold in addition to stone"
+   },
+   {
+    "raw": "Bloodlines and Scout Cavalry-line upgrades cost -50% food"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry civilization",
+   "Folwark replaces Mill",
+   "Villagers regenerate 10/15/20 HP in Feudal/Castle/Imperial Age",
+   "Stone Miners generate gold in addition to stone",
+   "Bloodlines and Scout Cavalry-line upgrades cost -50% food",
+   "Unique Units:",
+   "Obuch (Infantry), Winged Hussar (Cavalry)",
+   "Unique Techs:",
+   "Szlachta Privileges (Knight-line costs -60% gold)",
+   "Lechitic Legacy (Scout Cavalry-line deals trample damage)",
+   "Team Bonus:",
+   "Scout Cavalry-line +1 attack vs. Ranged Soldiers"
+  ]
+ },
+ "Portuguese": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "all",
+    "multiplier": 0.8,
+    "resource": "gold",
+    "from_age": "dark",
+    "raw": "All units cost -20% gold"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Foragers generate wood in addition to food"
+   },
+   {
+    "raw": "Can build Feitoria in Imperial Age"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Technologies research +25% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Naval and Gunpowder civilization",
+   "Foragers generate wood in addition to food",
+   "All units cost -20% gold",
+   "Can build Feitoria in Imperial Age",
+   "Ships +10/15/20% HP in Feudal/Castle/Imperial Age",
+   "Unique Units:",
+   "Organ Gun (Siege Gunpowder Unit), Caravel (Warship)",
+   "Unique Techs:",
+   "Circumnavigation (Sets the entire map to explored; Ships train +33% faster)",
+   "Arquebus (Gunpowder Units fire more accurately at moving targets)",
+   "Team Bonus:",
+   "Technologies research +25% faster"
+  ]
+ },
+ "Romans": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "all",
+    "multiplier": 1.05,
+    "from_age": "dark",
+    "notes": "also build/repair +5%",
+    "raw": "Villagers gather, build, and repair +5% faster"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Cavalry civilization",
+   "Villagers gather, build, and repair +5% faster",
+   "Infantry armor upgrade effects are doubled",
+   "Scorpions cost -50% gold",
+   "Galley-line and Dromons +1 melee/+1 pierce armor",
+   "Unique Unit:",
+   "Centurion (Cavalry), Legionary (Infantry)",
+   "Unique Techs:",
+   "Ballistas (Scorpions attack +33% faster; Galley-line +2 attack)",
+   "Comitatenses (Militia-line, Knight-line, and Centurions train +50% faster and receive a charge attack)",
+   "Team Bonus:",
+   "Scorpions minimum range reduced"
+  ]
+ },
+ "Saracens": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "market",
+    "resource": "wood",
+    "multiplier": null,
+    "flat_delta": "see raw",
+    "from_age": "dark",
+    "raw": "Market trading fee only 5%; Markets cost -100 wood"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Market trading fee only 5%; Markets cost -100 wood"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Camel and Naval civilization",
+   "Market trading fee only 5%; Markets cost -100 wood",
+   "Camel Units +25% HP",
+   "Galley-line attacks +25% faster",
+   "Transport Ships +100% HP, +20 carry capacity",
+   "Unique Unit:",
+   "Mameluke (Cavalry)",
+   "Unique Techs:",
+   "Bimaristan (Monks passively heal multiple nearby units)",
+   "Counterweights (Trebuchets and Mangonel-line +15% attack)",
+   "Team Bonus:",
+   "Foot Archers and Skirmishers +2 attack vs. buildings"
+  ]
+ },
+ "Saxons": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "foot_soldiers",
+    "multiplier": "up to 0.80",
+    "resource": "all",
+    "from_age": "dark",
+    "raw": "Foot Soldiers cost -5% per Town Center or Castle controlled (maximum -20%)"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Mills, Lumber- and Mining Camps provide +35 food and +10 stone when built"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Defensive civilization",
+   "Mills, Lumber- and Mining Camps provide +35 food and +10 stone when built",
+   "Foot Soldiers cost -5% per Town Center or Castle controlled (maximum -20%)",
+   "Towers and Castles fire +100% base arrows starting in Castle Age",
+   "Longships and Catapult Galleons +20% HP",
+   "Unique Units:",
+   "Hearth Troop (Infantry)",
+   "Unique Techs:",
+   "Clerical Recruitment (Monks +1 conversion range; train +33% faster)",
+   "Shield Wall (Infantry gain additional armor when massed)",
+   "Team Bonus:",
+   "Repairers work +25% faster"
+  ]
+ },
+ "Shu": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Lumberjacks generate food in addition to wood"
+   },
+   {
+    "raw": "Archery Unit technologies at the Archery Range and Blacksmith cost -25%"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Archer and Siege civilization",
+   "Lumberjacks generate food in addition to wood",
+   "Archery Unit technologies at the Archery Range and Blacksmith cost -25%",
+   "Siege Weapons and Siege Warships move +10/15% faster in Castle/Imperial Age",
+   "Unique Units:",
+   "White Feather Guard (Infantry), War Chariot (Siege Weapon), Liu Bei (Hero)",
+   "Unique Techs:",
+   "Coiled Serpent Array (Spearman-line and White Feather Guards gain additional HP when near each other)",
+   "Bolt Magazine (Archer-line, War Chariots and Lou Chuans fire additional projectiles)",
+   "Team Bonus:",
+   "Foot Archers +2 line of sight"
+  ]
+ },
+ "Sicilians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 100,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": [
+    "Start with +100 stone"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Farm upgrades provide +125% additional food"
+   },
+   {
+    "raw": "Can build Donjon in Dark Age, replaces Watch Tower-line"
+   },
+   {
+    "raw": "Fortifications built +50% faster; Town Centers built +100% faster"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Cavalry civilization",
+   "Start with +100 stone",
+   "Farm upgrades provide +125% additional food",
+   "Soldiers receive -40% bonus damage",
+   "Can build Donjon in Dark Age, replaces Watch Tower-line",
+   "Fortifications built +50% faster; Town Centers built +100% faster",
+   "Unique Unit:",
+   "Serjeant (Infantry)",
+   "Unique Techs:",
+   "First Crusade (Up to 5 Town Centers spawn 5 Serjeants each; units more resistant to conversion)",
+   "Hauberk (Knight-line +1 melee/+2 pierce armor)",
+   "Team Bonus:",
+   "Transport Ships +5 line of sight and cost -50%"
+  ]
+ },
+ "Slavs": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "farm",
+    "multiplier": 1.15,
+    "from_age": "dark",
+    "notes": "",
+    "raw": "Farmers work +15% faster"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "siege_workshop_units",
+    "multiplier": 0.85,
+    "resource": "all",
+    "from_age": "dark",
+    "raw": "Siege Workshop Units cost -15%"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Arson, Gambesons",
+    "effect": "free",
+    "age": "any",
+    "raw": "Arson, Gambesons free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [
+   {
+    "raw": "Military buildings (except Castles) provide +5 population space"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Siege civilization",
+   "Farmers work +15% faster",
+   "Arson, Gambesons free",
+   "Siege Workshop Units cost -15%",
+   "Monks move +20% faster",
+   "Unique Unit:",
+   "Boyar (Cavalry)",
+   "Unique Techs:",
+   "Detinets (Replaces 40% of Castle and Watch Tower-line stone cost with additional wood cost)",
+   "Druzhina (Infantry deals trample damage)",
+   "Team Bonus:",
+   "Military buildings (except Castles) provide +5 population space"
+  ]
+ },
+ "Spanish": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Builders work +30% faster"
+   },
+   {
+    "raw": "Receive +20 gold for each technology researched"
+   },
+   {
+    "raw": "Blacksmith upgrades cost no gold"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Trade Units generate +25% gold"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Gunpowder and Monk civilization",
+   "Builders work +30% faster",
+   "Receive +20 gold for each technology researched",
+   "Blacksmith upgrades cost no gold",
+   "Gunpowder Units attack +18% faster",
+   "Cannon Galleons fire more accurately at moving targets",
+   "Unique Units:",
+   "Conquistador (Mounted Gunner), Missionary (Mounted Monk)",
+   "Unique Techs:",
+   "Inquisition (Monks and Missionaries convert faster; Missionaries +1 range)",
+   "Supremacy (Villagers +40 HP, +6 attack, +2 melee/+2 pierce armor)",
+   "Team Bonus:",
+   "Trade Units generate +25% gold"
+  ]
+ },
+ "Tatars": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Thumb Ring, Parthian Tactics",
+    "effect": "free",
+    "age": "any",
+    "raw": "Thumb Ring, Parthian Tactics free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Livestock animals last +50% longer"
+   },
+   {
+    "raw": "New Town Centers spawn 2 Sheep starting in Castle Age"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry Archer civilization",
+   "Livestock animals last +50% longer",
+   "Units deal +25% damage when fighting from higher elevation",
+   "New Town Centers spawn 2 Sheep starting in Castle Age",
+   "Thumb Ring, Parthian Tactics free",
+   "Unique Units:",
+   "Keshik (Cavalry), Flaming Camel (Siege Cavalry)",
+   "Unique Techs:",
+   "Silk Armor (Scout Cavalry-line, Steppe Lancers and Cavalry Archers +1 melee/+1 pierce armor)",
+   "Timurid Siegecraft (Trebuchets +2 range)",
+   "Team Bonus:",
+   "Mounted Archers +2 line of sight"
+  ]
+ },
+ "Teutons": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [
+   {
+    "building": "farm",
+    "resource": "wood",
+    "multiplier": 0.6,
+    "flat_delta": null,
+    "from_age": "dark",
+    "raw": "Farms cost -40%"
+   }
+  ],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Murder Holes, Herbal Medicine",
+    "effect": "free",
+    "age": "any",
+    "raw": "Murder Holes, Herbal Medicine free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Defensive civilization",
+   "Farms cost -40%",
+   "Town Centers +10 garrison capacity; Towers +5 garrison capacity",
+   "Infantry and Mounted Units +1/+2 melee armor in Castle/Imperial Age",
+   "Monks +100% healing range",
+   "Murder Holes, Herbal Medicine free",
+   "Unique Unit:",
+   "Teutonic Knight (Infantry)",
+   "Unique Techs:",
+   "Ironclad (Siege Weapons +4 melee armor)",
+   "Crenellations (Castles +3 range, garrisoned Infantry fires arrows)",
+   "Team Bonus:",
+   "Units more resistant to conversion"
+  ]
+ },
+ "Tupi": {
+  "start": {
+   "food": 25,
+   "wood": 25,
+   "gold": 25,
+   "stone": 25,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": [
+    "Start with +25 of each resource"
+   ]
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Villagers can garrison in Settlements"
+   },
+   {
+    "raw": "Fallen units return 15% of their cost"
+   },
+   {
+    "raw": "Archery Range and Barracks upgrades cost -50% food"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Archer and Infantry civilization",
+   "Start with +25 of each resource",
+   "Villagers can garrison in Settlements",
+   "Fallen units return 15% of their cost",
+   "Archery Range and Barracks upgrades cost -50% food",
+   "Unique Units:",
+   "Blackwood Archer (Foot Archer), Ibirapema Warrior (Infantry)",
+   "Unique Techs:",
+   "Caciques (Champi Warriors and Slingers attack +25% faster)",
+   "Curare (Foot Archers and Fortifications deal poison damage)",
+   "Team Bonus:",
+   "Towers and Castles provide +10 population space"
+  ]
+ },
+ "Turks": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [
+   {
+    "target": "gold",
+    "multiplier": 1.25,
+    "from_age": "dark",
+    "notes": "",
+    "raw": "Gold miners work +25% faster"
+   }
+  ],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Chemistry",
+    "effect": "free",
+    "age": "any",
+    "raw": "Chemistry free; Gunpowder technologies costs -50%"
+   },
+   {
+    "tech": "Scout Cavalry upgrades (Light Cavalry, Hussar)",
+    "effect": "free",
+    "age": "any",
+    "raw": "Scout Cavalry-line +1 pierce armor and upgrades free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Chemistry free; Gunpowder technologies costs -50%"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Gunpowder Units train +25% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Gunpowder civilization",
+   "Gold miners work +25% faster",
+   "Scout Cavalry-line +1 pierce armor and upgrades free",
+   "Chemistry free; Gunpowder technologies costs -50%",
+   "Gunpowder Units +25% HP",
+   "Unique Unit:",
+   "Janissary (Foot Gunner)",
+   "Unique Techs:",
+   "Sipahi (Mounted Archers +20 HP)",
+   "Artillery (Bombard Towers, Bombard Cannons, Cannon Galleons +2 range)",
+   "Team Bonus:",
+   "Gunpowder Units train +25% faster"
+  ]
+ },
+ "Varangians": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Shepherding, fishing, and hunting also generate gold"
+   },
+   {
+    "raw": "Bloodlines and Caravan effects +50%"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry and Naval civilization",
+   "Shepherding, fishing, and hunting also generate gold",
+   "Bloodlines and Caravan effects +50%",
+   "Varangian Guards attack +25% faster and generate +50% gold",
+   "Longships and Catapult Galleons attack +15% faster",
+   "Unique Units:",
+   "Jarl (Cavalry)",
+   "Unique Techs:",
+   "Vendel Legacy (Knight-line deals trample damage)",
+   "Gothikon (Varangian Guards throw axes periodically)",
+   "Team Bonus:",
+   "Knight-line +1 attack vs. Infantry"
+  ]
+ },
+ "Vietnamese": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Conscription",
+    "effect": "free",
+    "age": "any",
+    "raw": "Conscription free"
+   }
+  ],
+  "unique_techs": [
+   {
+    "name": "Paper Money",
+    "age": "imperial",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Lumberjacks slowly generate gold in addition to wood",
+    "raw": "Paper Money (Lumberjacks slowly generate gold in addition to wood)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Economic upgrades cost no wood and research +100% faster"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Archer civilization",
+   "Enemy Town Centers are revealed at the start of the game",
+   "Economic upgrades cost no wood and research +100% faster",
+   "Foot Archers and Skirmishers +20% HP",
+   "Conscription free",
+   "Unique Units:",
+   "Rattan Archer (Foot Archer), Imperial Skirmisher (Skirmisher)",
+   "Unique Techs:",
+   "Chatras (Battle Elephants +100 HP)",
+   "Paper Money (Lumberjacks slowly generate gold in addition to wood)",
+   "Team Bonus:",
+   "Imperial Skirmisher upgrade available in Imperial Age"
+  ]
+ },
+ "Vikings": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [
+   {
+    "unit_or_line": "warships",
+    "multiplier": 0.9,
+    "resource": "all",
+    "from_age": "feudal",
+    "raw": "Warships cost -10/15/20% in Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "warships",
+    "multiplier": 0.85,
+    "resource": "all",
+    "from_age": "castle",
+    "raw": "Warships cost -10/15/20% in Feudal/Castle/Imperial Age"
+   },
+   {
+    "unit_or_line": "warships",
+    "multiplier": 0.8,
+    "resource": "all",
+    "from_age": "imperial",
+    "raw": "Warships cost -10/15/20% in Feudal/Castle/Imperial Age"
+   }
+  ],
+  "production_speed": [],
+  "free_or_auto_techs": [
+   {
+    "tech": "Wheelbarrow, Hand Cart",
+    "effect": "free",
+    "age": "any",
+    "raw": "Wheelbarrow, Hand Cart free"
+   }
+  ],
+  "unique_techs": [],
+  "other_econ": [],
+  "team_bonus_econ": [
+   {
+    "raw": "Docks cost -15%"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Naval civilization",
+   "Wheelbarrow, Hand Cart free",
+   "Infantry +20% HP starting in Feudal Age",
+   "Warships cost -10/15/20% in Feudal/Castle/Imperial Age",
+   "Unique Units:",
+   "Berserk (Infantry)",
+   "Unique Techs:",
+   "Chieftains (Infantry +5 attack vs. Cavalry, +4 vs. Camel Units)",
+   "Bogsveigar (Archer-line and Longships +1 attack)",
+   "Team Bonus:",
+   "Docks cost -15%"
+  ]
+ },
+ "Wei": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [
+   {
+    "name": "Tuntian",
+    "age": "castle",
+    "age_basis": "order of listing in in-game help (Castle then Imperial) - inferred",
+    "cost": null,
+    "cost_note": "cost not present in aoe2techtree data for this tech - not filled",
+    "effect": "Soldiers passively produce food",
+    "raw": "Tuntian (Soldiers passively produce food)"
+   }
+  ],
+  "other_econ": [
+   {
+    "raw": "Receive one free Villager for each economic upgrade researched"
+   }
+  ],
+  "team_bonus_econ": [],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Cavalry civilization",
+   "Receive one free Villager for each economic upgrade researched",
+   "Hei Guang Cavalry and Xianbei Raider +20/30% HP in Castle/Imperial Age",
+   "Traction Trebuchets and Lou Chuans cost -25%",
+   "Unique Units:",
+   "Tiger Cavalry (Cavalry), Xianbei Raider (Mounted Archer), Cao Cao (Hero)",
+   "Unique Techs:",
+   "Tuntian (Soldiers passively produce food)",
+   "Ming Guang Armor (Mounted Units +4 melee armor)",
+   "Team Bonus:",
+   "Cavalry +2 attack vs. Siege Weapons"
+  ]
+ },
+ "Wu": {
+  "start": {
+   "food": 0,
+   "wood": 0,
+   "gold": 0,
+   "stone": 0,
+   "extra_villagers": 0,
+   "extra_scouts": 0,
+   "notes": "",
+   "raw": []
+  },
+  "gather": [],
+  "villager": {
+   "cost_multiplier": 1.0,
+   "train_time_multiplier": 1.0,
+   "carry_capacity": 0,
+   "walk_speed_multiplier": 1.0,
+   "notes": "",
+   "raw": []
+  },
+  "building_cost": [],
+  "age_up": {
+   "cost_multiplier_by_resource": {
+    "food": 1,
+    "gold": 1
+   },
+   "time_multiplier": 1,
+   "notes": "",
+   "raw": []
+  },
+  "unit_cost": [],
+  "production_speed": [],
+  "free_or_auto_techs": [],
+  "unique_techs": [],
+  "other_econ": [
+   {
+    "raw": "Military production buildings and Docks provide +55 food when built"
+   }
+  ],
+  "team_bonus_econ": [
+   {
+    "raw": "Houses built +100% faster"
+   }
+  ],
+  "sources": [
+   "https://github.com/SiegeEngineers/aoe2techtree/blob/master/data/data.json (+ data/locales/en/strings.json): in-game civ help strings, local copy D:\\aoe2_build_order\\data\\data.json + locales_en.json",
+   "https://aoe2techtree.net/"
+  ],
+  "all_bonus_lines_raw": [
+   "Infantry and Naval civilization",
+   "Military production buildings and Docks provide +55 food when built",
+   "Infantry regenerates 10/15/30 HP per minute in Feudal/Castle/Imperial Age",
+   "Jian Swordsmen and Hei Guang Cavalry +2 attack in Imperial Age",
+   "Careening, Dry Dock free",
+   "Unique Units:",
+   "Fire Archer (Foot Archer), Jian Swordsman (Infantry), Sun Jian (Hero)",
+   "Unique Techs:",
+   "Red Cliffs Tactics (Demolition Ships and Fire Archers deal fire damage to ships and buildings)",
+   "Sitting Tiger (Traction Trebuchets and Lou Chuan trebuchet weapons fire additional projectiles)",
+   "Team Bonus:",
+   "Houses built +100% faster"
+  ]
+ }
+}

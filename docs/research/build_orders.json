@@ -1,0 +1,315 @@
+{
+  "_meta": {
+    "retrieved": "2026-12-07",
+    "scope": "AoE2 DE 1v1 land (Arabia-style) build orders with whatever timings the sources state. Nothing here is estimated; 'derived_from_steps' tallies are plain sums of the villager counts written in the source steps and are labelled as such.",
+    "time_semantics": "Both sites label a time 'perfect landing time' on the 'Research Feudal Age' / 'Research Castle Age' step. This is the clock time at which the age ARRIVES (aoebuddy.com prints it as 'Feudal arrival'). Click time is NOT stated by any source. The 130 s Feudal research time (ageofempires.fandom.com/wiki/Feudal_Age_(Age_of_Empires_II)) would let you compute click = arrival - 130 s, but that is a derivation, not a source value; Castle research is listed as 160 s.",
+    "sources_used": [
+      "https://www.aoe2coach.net/builds/<slug> (HowTo JSON-LD on every page; slugs listed in sitemap.xml). Site says 'source-verified' but names no authors on the pages I read.",
+      "https://aoebuddy.com/build-orders/<slug> (names the author per build: Hera, Survivalist, Sitaux, Dragonstar, Morley, Liereyy, St4rk; Hera builds are labelled 'Legacy catalog')",
+      "https://ageofempires.fandom.com/wiki/Build_order (structure of the universal Dark Age opening, no timestamps)"
+    ],
+    "source_caveats": [
+      "buildorderguide.com (the likely origin of the same builds) is a Next.js app whose data lives in a private Firebase RTDB (build-order-guide.firebaseio.com returned 'Permission denied'); no public GitHub repo found (search_repositories returned 0 hits). So its data was NOT read directly.",
+      "aoe2coach.net and aoebuddy.com use DIFFERENT pop labels for what look like the same build (e.g. coach '23+2 Fast Castle Boom' vs buddy '27-pop Fast Castle Boom'; coach '25+2 FC into Unique Unit' vs buddy snippet '28+2 pop, 27 villagers'; coach '18v 1-Stable Scouts' vs buddy 'Scout Rush: 21 population'). I could not tell which label is correct. Entries record the label of the URL cited.",
+      "Not retrieved: Liquipedia AoE (HTTP 403 / 406), Fandom aoe2 wiki pages (403 via web_fetch; the ageofempires.fandom.com MediaWiki API worked), pro-player video guides (Hera/T90/Viper/Daut/SotL) - no transcripts with clock timestamps were reachable.",
+      "No source found for a named 'Flush' build, a Daut/Viper/T90 build, or a plain 'standard Feudal click' build separate from the MAA/scout/archer variants."
+    ]
+  },
+  "builds": [
+    {
+      "id": "hera-18v-feudal-drush",
+      "name": "18 Vils Feudal Drush (2 militia on the way up)",
+      "category": "drush_feudal",
+      "civ": null,
+      "author": "Hera (aoebuddy 'Legacy catalog')",
+      "url": ["https://aoebuddy.com/build-orders/17-feudal-drush", "https://www.aoe2coach.net/builds/18v-feudal-drush"],
+      "stated": {
+        "villagers_at_feudal_click": 18,
+        "feudal_arrival": "8:50",
+        "dark_age_steps": [
+          "6 vils sheep", "3 vils wood", "1 vil boar (first lure)", "1 vil builds house then back to hunt",
+          "[Recommended] lure deer with scout once all sheep found", "next 4 vils hunt under TC (second boar taken during this)",
+          "1 vil builds barracks at front + house next to it", "1 more vil hunt under TC", "1 vil wood", "Research Loom", "Research Feudal"
+        ],
+        "boar_lure": "first boar = 4th villager task (step 3); second boar taken while next 4 vils go to hunt; no clock time given",
+        "building_placements": "house by 2nd hunt-vil; barracks + house at front of base before Feudal; mill on berries only after Feudal (1 vil); initial lumber camp (only 1 wood line)",
+        "feudal_age_steps": [
+          "2 militia immediately, send to opponent", "4 vils from TC hunt -> initial lumber camp", "1 vil to berries and build mill",
+          "Double-bit axe", "[Optional] Horse Collar", "wall slowly with 1-2 vils"
+        ],
+        "villager_tallies_derived_from_steps": {"sheep": 6, "hunt_boar_deer": 7, "wood": 4, "barracks_builder": 1, "berries": 0, "gold": 0, "total": 18}
+      },
+      "absent": ["feudal_click_time", "castle_click", "castle_arrival", "lumber_camp_time", "boar_lure_clock_times", "gold_villagers", "farm_timing", "pop count in game-pop (vil+scout)"]
+    },
+    {
+      "id": "hera-17v-anti-lame-fast-up",
+      "name": "17 Vils Anti-Lame Fast Up Dark Age (Advanced)",
+      "category": "fast_feudal_economic",
+      "civ": null,
+      "author": "Hera",
+      "url": ["https://aoebuddy.com/build-orders/03-anti-lame-fast-up-dark-age-advanced", "https://www.aoe2coach.net/builds/17v-anti-lame-fast-up-dark-age-advanced"],
+      "stated": {
+        "villagers_at_feudal_click": 17,
+        "feudal_arrival": "8:25",
+        "dark_age_steps": ["6 sheep", "1 boar", "2 wood", "1 more vil boar under TC", "1 vil grabs 2nd boar", "1 vil house then mill on berries", "[Mandatory] lure >=2 deer", "5 more vils food under TC", "1 vil wood or get Loom", "Research Feudal"],
+        "feudal_age_steps": ["hunt vils -> wood until 8 on 1 lumber camp (2 camps only if woodline bad)", "2 vils to straggler trees", "2 vils build barracks + house"],
+        "villager_tallies_derived_from_steps": {"sheep": 6, "boar_hunt_incl_house_mill_vil": 8, "food_extra_5": 5, "wood": 2, "total_listed": "6+1+2+1+1+1+5=17 (+ optional 1 to wood)"}
+      },
+      "absent": ["feudal_click_time", "castle_*", "building clock times", "gold villagers"]
+    },
+    {
+      "id": "18v-1-stable-scouts",
+      "name": "18 Vils 1-Stable Scouts",
+      "category": "scout_rush",
+      "civ": null,
+      "author": "not stated on coach page; aoebuddy has a Sitaux 'Scout Rush: 21 population' build under slug 02-1-stable-scouts (label mismatch, not verified to be same)",
+      "url": ["https://www.aoe2coach.net/builds/18v-1-stable-scouts", "https://aoebuddy.com/build-orders/02-1-stable-scouts"],
+      "stated": {
+        "villagers_at_feudal_click": 18,
+        "feudal_arrival": "8:50",
+        "dark_age_steps": ["6 sheep", "2 wood", "1 boar", "1 vil house then mill on berries", "[Recommended] lure deer w/ scout", "next 6 vils hunt under TC (2nd boar)", "2 more wood", "Research Loom", "Research Feudal"],
+        "feudal_age_steps": ["4 vils to existing lumber camp (8 wood total, aggressive) OR 5 vils new lumber camp (9 total, defensive)", "4 vils from hunt to berries", "1 vil builds barracks '60% of the way to Feudal'", "stable with 2 vils", "Double-bit axe", "Horse Collar", "2 stable builders wall opposite sides", "seed farms when extra wood", "keep adding scouts"],
+        "villager_tallies_derived_from_steps": {"sheep": 6, "wood": 4, "boar_hunt": 7, "berries_mill_vil": 1, "total": 18}
+      },
+      "absent": ["feudal_click_time", "castle_*", "scout count/time", "gold villagers"]
+    },
+    {
+      "id": "19v-1-range-archers",
+      "name": "19 Vils 1-Range Archers",
+      "category": "archer_rush",
+      "civ": null,
+      "author": "Survivalist (aoebuddy slug 01-1-range-archers; coach page does not name author)",
+      "url": ["https://www.aoe2coach.net/builds/19v-1-range-archers", "https://aoebuddy.com/build-orders/01-1-range-archers"],
+      "stated": {
+        "villagers_at_feudal_click": 19,
+        "feudal_arrival": "9:15",
+        "dark_age_steps": ["6 sheep", "3 wood", "1 boar", "1 vil house then mill on berries", "[Recommended] lure deer", "next 6 vils hunt under TC (2nd boar)", "2 more wood", "Research Loom", "Research Feudal"],
+        "feudal_age_steps": ["5 vils from hunt -> new lumber camp on 2nd woodline", "2 vils -> straggler trees", "1 vil house > barracks > back to food", "2 vils -> mining camp on gold", "Double-bit axe (skip Horse Collar)", "range, archers asap", "2 more vils gold", "blacksmith + Fletching", "4 more vils to berries (5 total)", "farms when wood", "wall with 2-3 vils"],
+        "villager_tallies_derived_from_steps": {"sheep": 6, "wood": 5, "boar_hunt": 7, "berries_mill_vil": 1, "total": 19}
+      },
+      "absent": ["feudal_click_time", "castle_*", "archer count/time"]
+    },
+    {
+      "id": "18v-generic-modern-maa-rush",
+      "name": "18 Vils Generic Modern Man-at-Arms Rush",
+      "category": "maa_rush",
+      "civ": null,
+      "author": "Sitaux (aoebuddy slug 19-generic-modern-man-at-arms-rush)",
+      "url": ["https://www.aoe2coach.net/builds/18v-generic-modern-man-at-arms-rush", "https://aoebuddy.com/build-orders/19-generic-modern-man-at-arms-rush"],
+      "stated": {
+        "villagers_at_feudal_click": 18,
+        "feudal_arrival": "8:50",
+        "dark_age_steps": ["6 sheep", "3 wood + house as part of wall near lumber camp", "1 boar", "[Mandatory] lure >=2 deer after finding both boars", "next 5 hunt under TC (2nd boar when needed)", "1 vil barracks then house at front", "next 2 hunt under TC", "Loom", "Feudal"],
+        "feudal_age_steps": ["5 vils hunt -> wood", "2 vils (hunt and/or barracks builder) -> mining camp on gold", "3 militia", "mill on berries with 1 vil", "Man-at-Arms upgrade", "Double-bit axe", "5 more vils berries + seed farms when hunt ends", "archery range when affordable", "2 more vils to gold after range", "blacksmith + Fletching"],
+        "villager_tallies_derived_from_steps": {"sheep": 6, "wood": 3, "boar": 1, "hunt": 7, "barracks_builder": 1, "total": 18},
+        "militia_count_in_feudal": 3
+      },
+      "absent": ["feudal_click_time", "castle_*", "militia clock timing"]
+    },
+    {
+      "id": "19v-man-at-arms-into-skirms",
+      "name": "19 Vils Man-at-Arms into Skirmishers",
+      "category": "maa_rush",
+      "civ": null,
+      "author": "not retrieved (aoebuddy slug 28-man-at-arms-into-skirms; author not read)",
+      "url": ["https://www.aoe2coach.net/builds/19v-man-at-arms-into-skirms"],
+      "stated": {"villagers_at_feudal_click": 19, "feudal_arrival": "9:15"},
+      "absent": ["step list not read", "all other fields"]
+    },
+    {
+      "id": "17v-japanese-maa-rush",
+      "name": "17 Vils Japanese Man-at-Arms Rush",
+      "category": "maa_rush",
+      "civ": "Japanese",
+      "author": "Sitaux (aoebuddy slug 21-japanese-man-at-arms-rush)",
+      "url": ["https://www.aoe2coach.net/builds/17v-japanese-man-at-arms-rush"],
+      "stated": {"villagers_at_feudal_click": 17, "feudal_arrival": "8:25"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "19v-romans-5-maa-rush",
+      "name": "19 Vils Romans 5 Man-at-Arms Rush",
+      "category": "maa_rush",
+      "civ": "Romans",
+      "url": ["https://www.aoe2coach.net/builds/19v-romans-5-man-at-arms-rush"],
+      "stated": {"villagers_at_feudal_click": 19, "feudal_arrival": "9:15", "militia": 5},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "16v-khmer-super-fast-scout-rush",
+      "name": "Khmer Super Fast Scout Rush",
+      "category": "scout_rush",
+      "civ": "Khmer",
+      "author": "St4rk (aoebuddy)",
+      "url": ["https://www.aoe2coach.net/builds/16v-khmer-super-fast-scout-rush", "https://aoebuddy.com/build-orders/24-khmer-super-fast-scout-rush"],
+      "stated": {"villagers_at_feudal_click": "16 (coach slug/title) vs '18-pop' (aoebuddy title) - CONFLICT", "feudal_arrival": "7:35 (coach)"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "16v-georgians-healing-scout-rush",
+      "name": "16 Vils Georgians Healing Scout Rush",
+      "category": "scout_rush",
+      "civ": "Georgians",
+      "author": "Sitaux? (aoebuddy slug 20-georgians-healing-scout-rush; author not verified)",
+      "url": ["https://www.aoe2coach.net/builds/16v-georgians-healing-scout-rush"],
+      "stated": {"villagers_at_feudal_click": 16, "feudal_arrival": "8:00"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "20v-chinese-fast-feudal",
+      "name": "20 Vils Chinese Fast Feudal",
+      "category": "fast_feudal",
+      "civ": "Chinese",
+      "url": ["https://www.aoe2coach.net/builds/20v-chinese-fast-feudal", "https://aoebuddy.com/build-orders/05-chinese-fast-feudal"],
+      "stated": {"villagers_at_feudal_click": 20, "feudal_arrival": "8:25"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "22-pop-archers",
+      "name": "22-Pop Archers",
+      "category": "archer_rush",
+      "civ": null,
+      "url": ["https://www.aoe2coach.net/builds/22-pop-archers"],
+      "stated": {
+        "pop_at_feudal_click": "22 (name)",
+        "steps": ["6 vils sheep under TC", "4 vils wood (build lumber camp)", "lure 1st boar with a villager", "4 vils berries (build mill)", "lure 2nd boar", "2 vils gold (mining camp)", "1 vil builds a farm under TC", "2 vils wood", "Research Loom -> click Feudal", "while advancing build 2 archery ranges with wood vils", "archers non-stop, add vils to gold"],
+        "villager_tallies_derived_from_steps": {"sheep": 6, "wood": 6, "boar_lure": 1, "berries": 4, "second_boar_lurer": 1, "gold": 2, "farm": 1}
+      },
+      "absent": ["any clock time", "arrival", "castle"]
+    },
+    {
+      "id": "23-2v-fast-castle-boom",
+      "name": "23+2 Vils Fast Castle Boom",
+      "category": "fast_castle",
+      "civ": null,
+      "author": "Morley? (aoebuddy slug 12-fast-castle-boom is titled '27-pop Fast Castle Boom' - label CONFLICT)",
+      "url": ["https://www.aoe2coach.net/builds/23-2v-fast-castle-boom", "https://aoebuddy.com/build-orders/12-fast-castle-boom"],
+      "stated": {
+        "villagers_at_feudal_click": "23 (+2 more during Feudal per name)",
+        "feudal_arrival": "10:30",
+        "castle_arrival": "14:00",
+        "dark_age_steps": ["6 sheep", "3 wood", "1 boar", "1 vil house then mill on berries", "[Highly Recommended] lure 3 deer", "2 more hunt under TC + 2nd boar", "4 more to berries", "seed 4 farms with sheep vils when boars run out", "4 more wood (1 lumber camp only)", "2 gold", "Research Feudal"],
+        "feudal_age_steps": ["when TC food runs out, remaining vils -> straggler trees", "1 vil blacksmith", "2 vils market", "2 more wood", "Research Castle"],
+        "castle_age_steps": ["Double-bit axe", "Horse Collar", "farm seeding", "TC on woodline", "Bow Saw", "2nd TC on gold/stone", "market buys", "[Optional] Heavy Plow"],
+        "villager_tallies_derived_from_steps": {"sheep": 6, "wood_initial": 3, "wood_later": 4, "boar_hunt": 4, "berries": 5, "gold": 2, "total_dark": 24}
+      },
+      "absent": ["feudal_click_time", "castle_click_time", "boar lure clock times", "farm count"]
+    },
+    {
+      "id": "25-2v-fast-castle-unique-unit",
+      "name": "25+2 Vils Fast Castle into Unique Unit (stone/castle)",
+      "category": "fast_castle",
+      "civ": null,
+      "author": "Morley (aoebuddy slug 14-fast-castle-into-unique-unit)",
+      "url": ["https://www.aoe2coach.net/builds/25-2v-fast-castle-into-unique-unit", "https://aoebuddy.com/build-orders/14-fast-castle-into-unique-unit"],
+      "stated": {
+        "villagers_at_feudal_click": "25 (coach label) vs '28+2 pop / 27 villagers' (aoebuddy search snippet) - CONFLICT",
+        "feudal_arrival": "11:20",
+        "castle_arrival": "14:50",
+        "dark_age_steps": ["6 sheep", "3 wood", "1 boar", "1 vil house then mill", "lure deer", "3 more hunt + 2nd boar", "4 more berries", "seed 3 farms with hunt vils", "5 more wood (1 lumber camp)", "2 gold", "Feudal"],
+        "feudal_age_steps": ["when sheep run out 4 vils to stone + mining camp", "3 vils straggler trees then Feudal buildings", "1 blacksmith", "2 market", "2 more stone", "Castle"]
+      },
+      "absent": ["click times", "farm timings", "lure times"]
+    },
+    {
+      "id": "27-2v-drush-fast-castle",
+      "name": "27+2 Vils Drush Fast Castle (Crossbow follow-up)",
+      "category": "drush_fast_castle",
+      "civ": null,
+      "author": "Liereyy (aoebuddy slug 09-drush-fast-castle, 'Drush Fast Castle -> Crossbow')",
+      "url": ["https://www.aoe2coach.net/builds/27-2v-drush-fast-castle", "https://aoebuddy.com/build-orders/09-drush-fast-castle"],
+      "stated": {
+        "villagers_at_feudal_click": "27 (+2 during Feudal per name)",
+        "feudal_arrival": "12:35",
+        "castle_arrival": "16:05",
+        "militia": 3,
+        "dark_age_steps": ["6 sheep", "4 wood", "1 boar", "1 vil builds 2 houses then barracks (then walling)", "1 vil gets 10 gold then back to boar", "3 militia sent forward", "1 vil second boar", "next 5 berries + mill", "next 4 wood (1 lumber camp)", "Loom (do not delay)", "4 gold", "Feudal"],
+        "feudal_age_steps": ["finish walling", "2 more gold", "range with 2 vils + blacksmith with 1 vil", "Castle"],
+        "castle_age_steps": ["archers from 1 range", "Double-bit axe", "Horse Collar", "Fletching"]
+      },
+      "absent": ["click times", "boar lure times", "farm count"]
+    },
+    {
+      "id": "22-2v-jurchens-fc-fire-lancer",
+      "name": "22+2 Jurchens Fast Castle Fire Lancer Rush",
+      "category": "fast_castle",
+      "civ": "Jurchens",
+      "author": "not verified",
+      "url": ["https://www.aoe2coach.net/builds/22-2v-jurchens-fast-castle-fire-lancer-rush", "https://aoebuddy.com/build-orders/22-jurchens-fast-castle-fire-lancer-rush"],
+      "stated": {"villagers_at_feudal_click": "22 (+2)", "feudal_arrival": "10:30", "castle_arrival": "14:00"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "25-4v-fast-castle-knights",
+      "name": "25+4 Vils Knight Rush / Fast Castle Knights (beginner)",
+      "category": "fast_castle",
+      "civ": null,
+      "author": "Dragonstar (aoebuddy slug 25-knight-rush-beginner)",
+      "url": ["https://www.aoe2coach.net/builds/25-4v-knight-rush-beginner", "https://aoebuddy.com/build-orders/25-knight-rush-beginner"],
+      "stated": {"villagers_at_feudal_click": "25 (+4)", "feudal_arrival": "11:45", "castle_arrival": "16:05"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "26-2v-armenian-spear-fc",
+      "name": "26+2 Armenian Spear Rush into Fast Castle (relic control)",
+      "category": "fast_castle",
+      "civ": "Armenians",
+      "url": ["https://www.aoe2coach.net/builds/26-2v-armenian-spear-rush-into-fast-castle-relic-control", "https://aoebuddy.com/build-orders/04-armenian-spear-rush-into-fast-castle-relic-control"],
+      "stated": {"villagers_at_feudal_click": "26 (+2)", "feudal_arrival": "12:10", "castle_arrival": "15:40", "note": "'If you can't afford Castle Age, make 1-2 more vils or use the market'"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "22-2v-fc-on-fortress",
+      "name": "22+2 Fast Castle on Fortress (Chinese? not verified)",
+      "category": "fast_castle",
+      "civ": null,
+      "url": ["https://www.aoe2coach.net/builds/22-2v-fast-castle-on-fortress"],
+      "stated": {"villagers_at_feudal_click": "22 (+2)", "feudal_arrival": "7:10", "castle_arrival": "10:40"},
+      "absent": ["step list not read"],
+      "warning": "7:10 Feudal / 10:40 Castle is ~3 minutes earlier than the other 22-25+2 FC builds on the same site; looks like a civ/scenario-specific build. Do not use as a standard benchmark without checking the page."
+    },
+    {
+      "id": "21-1v-portuguese-monk-rush",
+      "name": "21+1 Portuguese Monk Rush",
+      "category": "castle_rush",
+      "civ": "Portuguese",
+      "url": ["https://www.aoe2coach.net/builds/21-1v-portuguese-monk-rush-strategy"],
+      "stated": {"villagers_at_feudal_click": "21 (+1)", "feudal_arrival": "9:40", "castle_arrival": "13:10"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "28-2-2v-turk-fast-imperial",
+      "name": "28+2+2 Turk Fast Imperial",
+      "category": "fast_imperial",
+      "civ": "Turks",
+      "url": ["https://www.aoe2coach.net/builds/28-2-2v-turk-fast-imperial"],
+      "stated": {"villagers_at_feudal_click": "28 (+2+2)", "feudal_arrival": "12:35", "castle_arrival": "16:05", "imperial_arrival": "20:05"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "18v-ethiopian-2-range-archers",
+      "name": "18 Vils Ethiopian 2-Range Archers (team games)",
+      "category": "archer_rush",
+      "civ": "Ethiopians",
+      "url": ["https://www.aoe2coach.net/builds/18v-ethiopian-2-range-archers-for-team-games"],
+      "stated": {"villagers_at_feudal_click": 18, "feudal_arrival": "8:50", "castle_arrival": "19:00"},
+      "absent": ["step list not read"]
+    },
+    {
+      "id": "wiki-universal-dark-age-opening",
+      "name": "Universal Dark Age opening (3 vils: 2 houses; 6 sheep; 4 wood; 11th vil lures boar; 4 on berries)",
+      "category": "generic_opening",
+      "civ": null,
+      "url": ["https://ageofempires.fandom.com/wiki/Build_order"],
+      "stated": {
+        "text": "3 starting vils build 2 houses (2 on one, 1 on other); 6 vils on sheep; next 4 vils build lumber camp + wood; 11th villager lures a boar to TC (usually 8 vils on boar in a standard opening, more for fast age-ups/scout/infantry rushes); next vil houses then mills berries; 4 foragers.",
+        "boar_lure": "11th villager",
+        "vils_on_boar_standard": 8,
+        "vils_on_berries": 4,
+        "vils_on_sheep": 6,
+        "vils_on_wood": 4
+      },
+      "absent": ["all clock timestamps", "Feudal/Castle times"]
+    }
+  ]
+}
