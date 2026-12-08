@@ -24,7 +24,6 @@ from .params import (
     BOAR_FOOD,
     BOAR_ROT,
     BUILD_WALK_EXEMPT,
-    builder_time,
     BUILDER_OPTIONS,
     CARCASS_ROT,
     CARRY_STAGES,
@@ -49,6 +48,7 @@ from .params import (
     TECH_BONUS,
     VILLAGERS_PER_FARM,
     Scenario,
+    builder_time,
     civ_bonus,
     gather_eff,
     source_label,
@@ -532,13 +532,8 @@ class Sim:
             blocked = not self._prereq_ok(s, it)
             if not blocked and it.pop and s.pop + 1 > self.pop_cap(s):
                 blocked = True
-            builder = None
-            if not blocked and it.kind == "building":
-                cands = [(n, v) for v, n in s.vills.items() if n > 0]
-                if cands:
-                    builder = max(cands)[1]
-                else:
-                    blocked = True
+            if not blocked and it.kind == "building" and not any(v > 0 for v in s.vills.values()):
+                blocked = True
             if blocked:
                 if nxt is None:
                     return False
@@ -900,6 +895,7 @@ def beam_search(sc: Scenario, width: int = 60, bucket: float = 5.0, log=None,
 def _events(sim: Sim, s: State) -> pd.DataFrame:
     rows = []
     vills = sim.start_vills
+    ends: dict[str, list] = {}  # when each building type under construction finishes (for the walk rule)
     for t, k, src in _hist_list(s.hist):
         if k == "init":
             continue
@@ -913,9 +909,13 @@ def _events(sim: Sim, s: State) -> pd.DataFrame:
             it = sim.items[k]
             row["item"] = it.name + (f" -> {src}" if src and it.kind != "building" else "")
             if it.kind == "building":
-                row["builders"] = int(src or 1)
-                if src and src > 1:
-                    row["item"] += f" ({src} builders)"
+                n = int(src or 1)
+                row["builders"] = n
+                no_walk = k in BUILD_WALK_EXEMPT or any(e > t + EPS for e in ends.get(k, ()))
+                row["walk_s"] = 0.0 if no_walk else sim.map.build_walk_s
+                ends.setdefault(k, []).append(t + builder_time(it.time, n) + row["walk_s"])
+                if n > 1:
+                    row["item"] += f" ({n} builders)"
             if k == "villager":
                 vills += 1
                 row.update(n_vill=vills, train_s=it.time, walk_s=sim.map.walk_s.get(src, 8))
@@ -1079,6 +1079,8 @@ def local_search(sc: Scenario, genome, seconds: float = 30.0, seed: int = 0, log
                 i = rng.randrange(n)
                 if acts[i][0] == "villager":
                     acts[i] = ("villager", rng.choice(sim.sources))
+                elif acts[i][0] in BUILDER_OPTIONS:  # try another crew size for this building
+                    acts[i] = (acts[i][0], rng.choice(BUILDER_OPTIONS[acts[i][0]]))
                 elif acts[i][0] == "move":
                     a_src = acts[i][1].split("->")[0]
                     acts[i] = ("move", f"{a_src}->{rng.choice(sim.sources)}")
