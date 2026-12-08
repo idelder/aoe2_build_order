@@ -1,5 +1,6 @@
 """Live AoE2 build order optimiser GUI:  streamlit run app.py"""
 import html
+import logging
 import threading
 import time
 
@@ -7,10 +8,19 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+# Parallel search workers (spawned on Windows) re-import this script outside a Streamlit session, which
+# makes Streamlit log a harmless "missing ScriptRunContext" warning per call.
+class _DropNoContext(logging.Filter):
+    def filter(self, record):
+        return "missing ScriptRunContext" not in record.getMessage()
+
+
+logging.getLogger("streamlit.runtime.scriptrunner_utils.script_run_context").addFilter(_DropNoContext())
+
 from aoe2opt.catalog import build_catalog, civ_names, resolve_targets
 from aoe2opt.icons import data_uri, prefetch
 from aoe2opt.model import add_map_buildings
-from aoe2opt.params import MAPS, Limits, Scenario, source_label
+from aoe2opt.params import MAPS, Limits, Scenario, builder_time, source_label
 from aoe2opt.search import optimize, timeline
 
 st.set_page_config(page_title="AoE2 Build Order Optimiser", layout="wide")
@@ -144,9 +154,11 @@ def gantt(events, cat, start_vills=3):
                              end=r.time_s + r.train_s + r.walk_s))
             continue
         it = cat[r.key]
-        rows.append(dict(name=it.name, kind=it.kind, start=r.time_s, end=r.time_s + it.time))
+        n = r.builders if r.builders == r.builders and r.builders else 1  # NaN-safe
+        dur = builder_time(it.time, n) if it.kind == "building" else it.time
+        rows.append(dict(name=it.name, kind=it.kind, start=r.time_s, end=r.time_s + dur))
         if it.kind == "age":
-            ages.append((r.time_s + it.time, it.name, n_vills))
+            ages.append((r.time_s + dur, it.name, n_vills))
     d = pd.DataFrame(rows)
     d["Start"] = pd.to_datetime(d.start, unit="s")
     d["End"] = pd.to_datetime(d.end, unit="s")

@@ -24,6 +24,8 @@ from .params import (
     BOAR_FOOD,
     BOAR_ROT,
     BUILD_WALK_EXEMPT,
+    builder_time,
+    BUILDER_OPTIONS,
     CARCASS_ROT,
     CARRY_STAGES,
     CHICKEN_FOOD,
@@ -53,7 +55,7 @@ from .params import (
 )
 
 EPS = 1e-7
-EVENT_COLS = ["time_s", "item", "key", "count", "src", "n_vill", "train_s", "walk_s"]
+EVENT_COLS = ["time_s", "item", "key", "count", "src", "n_vill", "train_s", "walk_s", "builders"]
 IDLE_PEN = 4.0  # objective seconds charged per second the Town Center sits idle
 SPEND_PEN = 0.002  # objective seconds per resource spent (tie-breaker only)
 MOVE_PEN = 0.5  # objective seconds per group of villagers moved between two tasks at once
@@ -581,10 +583,13 @@ class Sim:
         s.spent += sum(cost.values())
         if it.kind == "building":
             walk = 0.0 if self._no_build_walk(s, k) else self.map.build_walk_s
-            dur = it.time + walk
-            s.vills[builder] -= 1
+            n = max(1, min(int(src or 1), sum(s.vills.values())))
+            dur = builder_time(it.time, n) + walk
             self._push(s, s.t + dur, EV_BLD, k)
-            self._push(s, s.t + dur, EV_RET, builder)
+            for _ in range(n):
+                g = max((c, v) for v, c in s.vills.items() if c > 0)[1]
+                s.vills[g] -= 1
+                self._push(s, s.t + dur, EV_RET, g)
         else:
             work = it.time / self.speed_at(s, it)
             fl = s.free[it.at]
@@ -626,7 +631,9 @@ class Sim:
         Boars have to be scouted first, so on most maps the earliest lure is `first_lure_s` into the game."""
         if s.t < self.map.first_lure_s:
             self.advance(s, self.map.first_lure_s)
-        src = max(s.vills.items(), key=lambda kv: kv[1])[0]
+        src = max(((n, v) for v, n in s.vills.items() if n > 0), default=(0, None))[1]
+        if src is None:
+            return
         s.vills[src] -= 1
         s.lures += 1
         self._push(s, s.t + LURE_S, EV_LURE, None)
@@ -641,11 +648,15 @@ class Sim:
 
     def eligible(self, s):
         out = []
+        arriving: dict = {}
+        for e in s.ev:
+            if e[2] == EV_VARR:
+                arriving[e[3]] = arriving.get(e[3], 0) + 1
         for src in self.sources:
             bld = self.src_bld[src]
             if bld and not self.has_building(s, bld):
                 continue
-            taken = s.vills.get(src, 0) + self.pending(s, src)
+            taken = s.vills.get(src, 0) + arriving.get(src, 0)
             if src == "berries" and taken >= BERRY_MAX_VILLS:
                 continue
             if src == "farm":
@@ -719,9 +730,11 @@ class Sim:
                 cap = (5 + self.civ.house_pop_extra) * (sc_own.get("house", 0) + 1)
                 if cap - s.pop > self.sc.limits.house_lookahead_pop:
                     continue
-            c = s.clone()
-            if self.issue(c, k):
-                yield c
+            wanted = k in self.targets or k in self.chain
+            for n in (BUILDER_OPTIONS.get(k, (None,)) if wanted else (None,)):
+                c = s.clone()
+                if self.issue(c, k, n):
+                    yield c
         if self.can_lure(s):
             c = s.clone()
             self.lure(c)
@@ -891,14 +904,18 @@ def _events(sim: Sim, s: State) -> pd.DataFrame:
         if k == "init":
             continue
         row = {"time_s": round(t, 1), "key": k, "count": 1, "src": src if k == "villager" else None,
-               "n_vill": None, "train_s": None, "walk_s": None}
+               "n_vill": None, "train_s": None, "walk_s": None, "builders": None}
         if k == "move":
             row["item"] = f"Move villager {source_label(src)}"
         elif k == "lure":
             row["item"] = f"Lure boar (villager from {source_label(src)})"
         else:
             it = sim.items[k]
-            row["item"] = it.name + (f" -> {src}" if src else "")
+            row["item"] = it.name + (f" -> {src}" if src and it.kind != "building" else "")
+            if it.kind == "building":
+                row["builders"] = int(src or 1)
+                if src and src > 1:
+                    row["item"] += f" ({src} builders)"
             if k == "villager":
                 vills += 1
                 row.update(n_vill=vills, train_s=it.time, walk_s=sim.map.walk_s.get(src, 8))

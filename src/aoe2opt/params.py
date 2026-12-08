@@ -88,6 +88,16 @@ def source_label(src: str) -> str:
 # ASSUMPTION (user): villagers trained at an extra Town Center start closer to their work, so the initial walk is halved
 SECONDARY_TC_WALK_MULT = 0.5
 BUILD_WALK_S = 10.0  # ASSUMPTION (user): walk to the site of a building (e.g. the woodline for a lumber camp)
+BUILDER_FACTOR_NOTE = "n builders take base_time * 3 / (n + 2)"  # user-supplied (wiki) formula
+
+
+def builder_time(base: float, n: int) -> float:
+    """Construction time with n villagers building: 3t / (n + 2), so one builder takes t."""
+    return base * 3.0 / (max(1, n) + 2.0)
+
+
+# builder counts the beam tries per building; anything else is built by one villager
+BUILDER_OPTIONS = {"town_center": (1, 3, 6), "castle": (5, 10, 15)}
 BUILD_WALK_EXEMPT = frozenset({"house", "farm"})  # built anywhere / next to the Mill; builders return with no walk-back
 BERRY_MAX_VILLS = 10  # max villagers gathering berries at once
 
