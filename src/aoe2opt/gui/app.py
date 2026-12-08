@@ -350,9 +350,18 @@ for tab, (gname, ks) in zip(tabs, GROUPS.items(), strict=False):
 
 st.caption("Targets: " + (", ".join(f"{n}× {cat[k].name}" for k, n in target.items()) or "none selected"))
 
+def reset_targets():
+    """Clear every target entry (counts and ticks); results already on screen are left alone."""
+    for key in list(st.session_state):
+        if key.startswith("n_"):
+            st.session_state[key] = 0
+        elif key.startswith("c_"):
+            st.session_state[key] = False
+
+
 job = st.session_state.get("job")
 running = job is not None and job.running
-b1, b2, _ = st.columns([1, 1, 6])
+b1, b2, b3, _ = st.columns([1, 1, 1.2, 5.8])
 if b1.button("Optimise", type="primary", disabled=not target or running):
     sc = Scenario(civ=civ, map_name=map_name, start_vills=int(vills), horizon_s=int(horizon),
                   no_idle_tc=no_idle,
@@ -361,6 +370,7 @@ if b1.button("Optimise", type="primary", disabled=not target or running):
     running = True
 if b2.button("Stop", disabled=not running) and job:
     job.stop_flag.set()
+b3.button("Reset targets", on_click=reset_targets, disabled=not target)
 
 # ---------------------------------------------------------------- live view
 if job is not None:
