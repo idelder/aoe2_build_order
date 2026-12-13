@@ -66,8 +66,9 @@ print(result.events)       # pandas DataFrame, one row per action
 
 ## How it works
 
-A fast event-driven simulator scores candidate build orders. A **beam search** builds a good order from scratch and
-a **local search** (hill climbing over the action list) polishes it. Soft penalties keep the Town Center producing
+A fast event-driven simulator scores candidate build orders. A **beam search**, ranking partial build orders by
+an estimate of their final finish time, builds a good order from scratch, and a **local search** (simulated annealing
+over the action list) polishes it. Soft penalties keep the Town Center producing
 villagers and discourage needless villager reshuffling. See [docs/architecture.md](docs/architecture.md).
 
 ## Documentation

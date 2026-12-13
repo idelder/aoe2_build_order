@@ -21,10 +21,19 @@ src/aoe2opt/
 3. `search.Sim` simulates a build order. State advances event to event (building done, villager returns, tech done,
    boar lured, deer arrival). An *action* is: queue an item (waits until affordable and unlocked), train a villager
    onto a resource, move villagers, or lure a boar.
-4. `search.optimize` runs a **beam search** over 5-second buckets (keeping the best states per bucket, scored by a
-   heuristic), then **local search** that mutates the action list ("genome") and re-simulates. The objective is
-   finish time plus small penalties for Town Center idle time, resources spent, and villager shuffles.
+4. `search.optimize` runs a **beam search** over 5-second buckets, keeping the best states per bucket. States are
+   ranked by their *estimated final objective* (`Sim.est_obj`): the current time plus the larger of
+   - an economy bound (time to gather each resource's shortfall from its current income plus its share of the income
+     added by continuous villager production; villager food, house wood and farm wood included), and
+   - a production bound (remaining age-ups, building the producer, then the remaining queue split over producers),
+   plus the idle, spending and move penalties already incurred.
+   Then **local search** (simulated annealing that cools to plain hill climbing) mutates the action list ("genome")
+   and re-simulates. A candidate resumes from a checkpoint of the current genome taken before its first changed
+   action (`_Replayer`), which is exact and saves re-simulating the shared prefix. The objective is finish time plus
+   penalties for Town Center idle time, resources spent, and villager shuffles.
    Fallbacks: wider beam, then a staged (per-age) search, which tends to rush age-ups and is therefore not the default.
+   A genome replays exactly: villagers the no-idle autopilot trained are stored as `auto` actions, and a replay only
+   hands their resource to the autopilot (issuing them as ordinary actions drifted by float noise).
 5. `search.timeline` replays a genome into a per-5-second economy table for the GUI.
 
 ## Economy model

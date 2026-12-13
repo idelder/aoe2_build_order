@@ -219,8 +219,6 @@ class Limits:
     max_production_buildings: int = 8  # tractability: copies of a building that produces a target unit
     default_building_limit: int = 1  # tractability: copies of any other building
     house_lookahead_pop: int = 5  # heuristic: only offer a house when pop is within this of the cap
-    # heuristic: resource padding added to the remaining-cost estimate that ranks beam states (Food, Wood, Gold, Stone)
-    need_padding: tuple = (5000.0, 3500.0, 300.0, 300.0)
 
     @property
     def max_farm_mills(self) -> int:

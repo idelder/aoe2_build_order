@@ -11,7 +11,8 @@ import copy
 import heapq
 import itertools
 import math
-from collections import defaultdict
+import warnings
+from collections import defaultdict, deque
 from dataclasses import dataclass
 
 import pandas as pd
@@ -59,9 +60,7 @@ EVENT_COLS = ["time_s", "item", "key", "count", "src", "n_vill", "train_s", "wal
 IDLE_PEN = 4.0  # objective seconds charged per second the Town Center sits idle
 SPEND_PEN = 0.002  # objective seconds per resource spent (tie-breaker only)
 MOVE_PEN = 0.5  # objective seconds per group of villagers moved between two tasks at once
-BOOM_WEIGHT = 3.0  # beam heuristic: resource-equivalents per second of villager-training time saved by TC capacity
-BEAM_IDLE_WEIGHT = 0.0  # beam heuristic knob: resource-equivalents per idle TC second. Tested at 0.5 and 2.0 on a
-# 150-villager boom: idle falls (2089 s -> 1031 s) but the finish gets slower (2244 s -> 2362 s), so it is off.
+UNREACHABLE_S = 1e4  # estimated seconds for a resource with no income and no villagers coming
 GRID_S = 5.0  # time grid the simulator steps on (see Sim.advance)
 RI = {r: i for i, r in enumerate(RES)}
 EV_BLD, EV_RET, EV_TECH, EV_VARR, EV_LURE, EV_DEER, EV_BACK = 0, 1, 2, 3, 4, 5, 6
@@ -70,6 +69,7 @@ RESOURCE_BUILDINGS = frozenset({"town_center", "lumber_camp", "mining_camp", *MI
 # food per animal, rot per second per carcass (non-boar carcasses rot 0.25/s)
 ANIMALS = {"sheep": (SHEEP_FOOD, CARCASS_ROT), "boar": (BOAR_FOOD, BOAR_ROT), "deer": (DEER_FOOD, CARCASS_ROT),
            "chicken": (CHICKEN_FOOD, CHICKEN_ROT)}
+AUTO = "auto"  # action key of a villager the no-idle autopilot trained (its src is the resource it went to)
 GATHER_CAP = {"sheep": 6, "boar": 8, "deer": 5, "chicken": CHICKEN_GATHER_CAP}  # max villagers per carcass
 
 
@@ -185,17 +185,11 @@ class Sim:
         boom = ["town_center"] if "villager" in self.targets and "town_center" in self.items else []
         self.chain = [k for k in _closure(self.items, [*self.targets, *boom])
                       if k not in self.targets and k != "villager"]
+        # what the target itself needs (no optional boom Town Centers): the time heuristic's remaining cost
+        self.core_chain = [k for k in _closure(self.items, list(self.targets))
+                           if k not in self.targets and k != "villager"]
         self.limit = {}
         lim = sc.limits
-        self.milestones = [k for k, it in self.items.items() if it.kind == "age"]
-        need = [0.0] * 4
-        for k in self.chain:
-            for i, r in enumerate(RES):
-                need[i] += self.items[k].cost[r]
-        for k, n in self.targets.items():
-            for i, r in enumerate(RES):
-                need[i] += self.items[k].cost[r] * n
-        self.need = [need[i] + pad for i, pad in enumerate(lim.need_padding)]
         prod_for_targets = {self.items[k].at for k in self.targets if k in self.items}
         building_limit = {
             "house": 0 if self.civ.no_houses else lim.max_houses, "farm": lim.max_farms,
@@ -215,6 +209,7 @@ class Sim:
                 self.limit[k] = 1
         self.tmax = float(sc.horizon_s)
         self.best_fin = math.inf
+        self.auto_q: deque = deque()  # sources for autopilot villagers, filled only while replaying a build order
 
     # ---- state helpers -------------------------------------------------
     def initial_states(self):
@@ -517,18 +512,30 @@ class Sim:
         return tgt
 
     def _autopilot(self, s):
+        """Train a villager on an idle Town Center. It is recorded as an "auto" action: a replay must not issue it
+        as an ordinary action (that waits for it along a different arithmetic path, and the float noise flips a
+        later decision), so `replay` only queues its source here and lets the autopilot fire at the same point."""
         w = self._wake(s)
         if w is not None and w <= s.t + EPS:
-            srcs = self.pick_sources(s, self.eligible(s))
-            if srcs:
-                # the bottleneck resource comes first; within it take the fastest-gathering source
-                res = SOURCES[srcs[0]][0]
-                best = max((x for x in srcs if SOURCES[x][0] == res), key=lambda x: self.base[x])
-                self.issue(s, "villager", best)
+            elig = self.eligible(s)
+            best = None
+            while self.auto_q and best is None:  # a replayed build order says where this villager goes
+                src = self.auto_q.popleft()
+                if src in elig:
+                    best = src
+            if best is None:
+                srcs = self.pick_sources(s, elig)
+                if srcs:
+                    # the bottleneck resource comes first; within it take the fastest-gathering source
+                    res = SOURCES[srcs[0]][0]
+                    best = max((x for x in srcs if SOURCES[x][0] == res), key=lambda x: self.base[x])
+            if best is not None:
+                self.issue(s, "villager", best, auto=True)
 
     # ---- actions ---------------------------------------------------------
-    def issue(self, s, k, src=None):
-        """Mutates s; returns False if impossible before the horizon / best finish."""
+    def issue(self, s, k, src=None, auto=False):
+        """Mutates s; returns False if impossible before the horizon / best finish. `auto` marks a villager
+        trained by the no-idle autopilot (recorded as an "auto" action)."""
         it = self.items[k]
         limit_t = min(self.tmax, self.best_fin)
         for _ in range(400):
@@ -623,7 +630,7 @@ class Sim:
                 self._push(s, s.t + dur, EV_TECH, k)
         if k in self.stage:
             s.fin = max(s.fin, s.t + dur)
-        s.hist = (s.hist, (s.t, k, src))
+        s.hist = (s.hist, (s.t, AUTO if auto else k, src))
         s.last_move = False
         self._snap(s)
         return True
@@ -696,30 +703,126 @@ class Sim:
         return base + IDLE_PEN * (s.idle + max(0.0, s.t - min(s.free["town_center"])))
 
     def score(self, s):
+        """Beam ranking, higher is better: minus the estimated final objective (see est_obj)."""
+        return -self.est_obj(s)
+
+    def _remaining_cost(self, s):
+        """Resources still to pay for the target and the items it needs (villagers excluded)."""
+        rem = [0.0] * 4
+        for k in self.core_chain:
+            if s.own.get(k, 0) < 1:
+                for i, r in enumerate(RES):
+                    rem[i] += self.items[k].cost[r]
+        for k, n in self.targets.items():
+            left = n - s.own.get(k, 0)
+            if left > 0 and k != "villager":
+                for i, r in enumerate(RES):
+                    rem[i] += self.items[k].cost[r] * left
+        return rem
+
+    def _econ_time(self, s):
+        """Seconds until the remaining costs are gathered. Each resource is covered by its own current income
+        plus its share of the income that keeps arriving from continuous villager production (the objective
+        charges for an idle Town Center, so villagers are trained throughout). Villager food, house wood and
+        the wood for farms that replace the finite food are added to the shortfall."""
         inc = self.rates(s)
-        val = 0.0
-        for i in range(4):
-            cap = self.need[i]
-            val += min(s.gr[i], cap)
-            if s.gr[i] < cap:
-                val += 250 * inc[i]
-            val -= 0.3 * min(s.res[i], 400)
-        for k in self.milestones:
-            if s.own.get(k, 0):
-                val += 1.0 * sum(self.items[k].cost.values())
-        want = self.targets.get("villager", 0)
+        n_vill = sum(v for v in s.vills.values() if v > 0)
+        for e in s.ev:  # villagers walking to a task or back from building count at their destination's rate
+            if e[2] in (EV_VARR, EV_RET, EV_BACK) and e[3] in self.base and s.left.get(e[3], 0) > 1:
+                inc[RI[SOURCES[e[3]][0]]] += self.vrate(s, e[3])
+                n_vill += 1
+        rem = self._remaining_cost(s)
+        vt = self.items["villager"].time / max(1, s.bld.get("town_center", 1))
+        vill_left = max(0, self.limit["villager"] - s.own.get("villager", 0)) if self.no_idle else 0
+        if self.targets.get("villager"):
+            vill_left = max(vill_left, self.targets["villager"] - s.own.get("villager", 0))
+        per_v = sum(inc) / n_vill if n_vill else 0.35
+        g = per_v / vt if vill_left else 0.0  # resources/s gained per second of training
+        vcost = self.items["villager"].cost["Food"]
+        house = self.items.get("house")
+        house_wood = 0.0 if house is None or self.civ.no_houses else house.cost["Wood"] / (5 + self.civ.house_pop_extra)
+        farm = self.items.get("farm")
+        pool = sum(s.left.get(x, 0.0) for x in ("sheep", "chicken", "boar", "deer", "berries") if x in self.base)
+        T = 0.0
+        for _ in range(2):  # the villager count depends on T: iterate once
+            n_new = min(vill_left, T / vt)
+            d = [max(0.0, rem[i] - s.res[i]) for i in range(4)]
+            d[0] += vcost * n_new
+            d[1] += house_wood * n_new
+            if farm is not None:
+                gap = max(0.0, d[0] - pool)
+                d[1] += farm.cost["Wood"] * max(0, math.ceil(gap / self.farm_food(s)) - self.live_farms(s))
+            tot = sum(d)
+            if tot <= EPS:
+                return 0.0
+            T = 0.0
+            for i in range(4):
+                if d[i] <= EPS:
+                    continue
+                a, b = 0.5 * g * d[i] / tot, inc[i]
+                if a > EPS:
+                    ti = (-b + math.sqrt(b * b + 4 * a * d[i])) / (2 * a)
+                elif b > EPS:
+                    ti = d[i] / b
+                else:
+                    ti = UNREACHABLE_S
+                T = max(T, ti)
+        return T
+
+    def _age_wait(self, s, age):
+        """Research time of the age-ups still to click before items of `age` are available."""
+        return sum(self.items[a].time for a in AGE_ITEMS[:age] if a in self.items and s.own.get(a, 0) < 1)
+
+    def _prod_time(self, s):
+        """Seconds the remaining target items need in their production buildings, ignoring resources: the
+        age-ups before them, building the producer if there is none yet, then the queue split over producers."""
+        queue: dict = defaultdict(float)
+        start: dict = {}
+        tail = UNREACHABLE_S
+        for k, n in self.targets.items():
+            left = n - s.own.get(k, 0)
+            if left <= 0:
+                continue
+            it = self.items[k]
+            if it.kind == "building":
+                bt = builder_time(it.time, max(BUILDER_OPTIONS.get(k, (1,))))
+                queue[k] = max(queue[k], bt)
+                start.setdefault(k, self._age_wait(s, it.age))
+                tail = min(tail, bt)
+                continue
+            b = it.at
+            queue[b] += it.time / self.speed_at(s, it) * (left if it.kind == "unit" else 1)
+            tail = min(tail, it.time)
+            if b not in start:
+                prod = self.items.get(b)
+                age = max(it.age, prod.age if prod else 0)
+                wait = self._age_wait(s, age)
+                have = s.bld.get(b, 0) + s.own.get(b, 0)
+                if have < 1 and prod is not None:
+                    wait += prod.time + self.map.build_walk_s
+                elif s.free.get(b):
+                    wait = max(wait, min(s.free[b]) - s.t)
+                start[b] = wait
+            start[b] = max(start[b], self._age_wait(s, it.age))
+        if not queue:
+            return 0.0, 0.0
+        best = 0.0
+        for b, q in queue.items():
+            # producers built or paid for (`own` counts issued buildings; the starting Town Center is not in it)
+            n = max(1, s.bld.get(b, 0), s.own.get(b, 0) + (b == "town_center"))
+            best = max(best, start[b] + q / n)
+        return best, tail
+
+    def est_obj(self, s):
+        """Estimated final objective of the best completion of `s`: now + the larger of the economy and production
+        time bounds, plus the penalties already incurred (idle Town Center, spending, villager moves)."""
+        t_prod, tail = self._prod_time(s)
+        t_econ = self._econ_time(s)
+        fin = max(s.fin, s.t + max(t_prod, t_econ + (tail if t_econ > 0 else 0.0)))
+        est = fin + SPEND_PEN * s.spent + MOVE_PEN * s.move_groups
         if self.no_idle:
-            # Town Center idle time is charged in the final objective; charge it here too so the beam does not
-            # commit to food-starved paths that only the (much later) local search would see.
-            val -= BEAM_IDLE_WEIGHT * (s.idle + max(0.0, s.t - min(s.free["town_center"])))
-        if want:
-            # Villager target: a Town Center slot is worth the time it saves on the villagers still to train
-            # (resource-equivalents per second of saved time). Without this the payoff of Castle Age + extra Town
-            # Centers is invisible to the beam, which prunes those states long before they pay off.
-            left = max(0, want - s.own.get("villager", 0))
-            slots = 1 + s.own.get("town_center", 0)
-            val -= BOOM_WEIGHT * left * self.items["villager"].time / slots
-        return val
+            est += IDLE_PEN * (s.idle + max(0.0, s.t - min(s.free["town_center"])))
+        return est
 
     def children(self, s):
         sc_own = s.own
@@ -923,6 +1026,8 @@ def _events(sim: Sim, s: State) -> pd.DataFrame:
     for t, k, src in _hist_list(s.hist):
         if k == "init":
             continue
+        if k == AUTO:
+            k = "villager"
         row = {"time_s": round(t, 1), "key": k, "count": 1, "src": src if k == "villager" else None,
                "n_vill": None, "train_s": None, "walk_s": None, "builders": None, "back_s": None}
         if k == "move":
@@ -989,6 +1094,8 @@ def replay_timed(sim: Sim, timed) -> State:
         for t, k, src in actions:
             if t > s.t:
                 sim.advance(s, t)
+            if k == AUTO:  # the autopilot is off here, so its villagers are issued like any other
+                k = "villager"
             if k == "move":
                 a, b = src.split("->")
                 if s.vills.get(a, 0) >= 1 and b in sim.eligible(s):
@@ -1003,24 +1110,42 @@ def replay_timed(sim: Sim, timed) -> State:
     return s
 
 
+def _apply(sim: Sim, s: State, k, src) -> None:
+    """Take one build-order action on `s`, or skip it if it cannot be taken now."""
+    if k == AUTO:
+        if sim.no_idle:  # the autopilot trains this villager at the same point; only its source is given
+            sim.auto_q.append(src)
+        elif s.own.get("villager", 0) < sim.limit["villager"] and src in sim.sources:
+            sim.issue(s, "villager", src)
+    elif k == "move":
+        a, b = src.split("->")
+        if s.vills.get(a, 0) >= 1 and b in sim.eligible(s):
+            sim.move(s, a, b)
+    elif k == "lure":
+        if sim.can_lure(s):
+            sim.lure(s)
+    elif s.own.get(k, 0) < sim.limit.get(k, 0) and not (k == "villager" and src not in sim.sources):
+        sim.issue(s, k, src)
+
+
 def replay(sim: Sim, genome, require_done: bool = True):
     """Execute an action list; returns the final State, or None if the target is not reached.
 
     A step that cannot be taken (a prerequisite drifted, a slot filled, a source ran out) is skipped, not
-    fatal: the simulator's rates are recomputed per time step, so a replay can differ slightly from the run
-    that produced the list. The result is still checked against the target below."""
+    fatal. Actions after the target is reached are ignored (they could only add cost and idle time).
+
+    An "auto" action (a villager the no-idle autopilot trained) is not issued: its source is queued for the
+    autopilot, which fires again at the same point. A list the simulator produced therefore replays exactly."""
     combo, actions = genome
     s = sim.make_state(combo)
-    for k, src in actions:
-        if k == "move":
-            a, b = src.split("->")
-            if s.vills.get(a, 0) >= 1 and b in sim.eligible(s):
-                sim.move(s, a, b)
-        elif k == "lure":
-            if sim.can_lure(s):
-                sim.lure(s)
-        elif s.own.get(k, 0) < sim.limit.get(k, 0) and not (k == "villager" and src not in sim.sources):
-            sim.issue(s, k, src)
+    sim.auto_q.clear()
+    try:
+        for k, src in actions:
+            if sim.done(s):
+                break
+            _apply(sim, s, k, src)
+    finally:
+        sim.auto_q.clear()
     return s if (sim.done(s) or not require_done) else None
 
 
@@ -1057,87 +1182,175 @@ def timeline(sc: Scenario, genome, step: float = 5.0, timed=None) -> pd.DataFram
     return pd.DataFrame(rows)
 
 
+class _Replayer:
+    """Replays candidate action lists against a reference list, resuming from a checkpoint of the reference.
+
+    Checkpoint i is the state (and autopilot queue) before action i of the reference. A candidate that first
+    differs at action p resumes from the last checkpoint at or before p, which gives exactly the state a full
+    replay would. A run is abandoned once its clock passes `limit` without reaching the target: its finish, and
+    so its objective, would be later than `limit`. Accepted runs therefore never touch the limit, which keeps
+    their checkpoints valid when the limit later changes."""
+
+    def __init__(self, sim: Sim, combo, every: int = 8):
+        self.sim, self.combo, self.every = sim, combo, every
+        self.ref: list = []
+        self.ckpts: list = [(0, sim.make_state(combo), ())]
+
+    def run(self, acts, limit: float):
+        """Returns (state, actions actually used, checkpoints) or None if the target is not reached in time."""
+        sim, ref = self.sim, self.ref
+        p, n = 0, min(len(acts), len(ref))
+        while p < n and acts[p] == ref[p]:
+            p += 1
+        j = len(self.ckpts) - 1
+        while self.ckpts[j][0] > p:
+            j -= 1
+        i0, st, q = self.ckpts[j]
+        s = st.clone()
+        ckpts = self.ckpts[:j + 1]
+        sim.auto_q.clear()
+        sim.auto_q.extend(q)
+        sim.best_fin = limit
+        end = len(acts)
+        try:
+            for i in range(i0, len(acts)):
+                if i > i0 and i % self.every == 0:
+                    ckpts.append((i, s.clone(), tuple(sim.auto_q)))
+                if sim.done(s):
+                    end = i
+                    break
+                if s.t >= limit:
+                    return None
+                k, src = acts[i]
+                _apply(sim, s, k, src)
+        finally:
+            sim.auto_q.clear()
+            sim.best_fin = math.inf
+        if not sim.done(s):
+            return None
+        return s, acts[:end], ckpts
+
+    def accept(self, acts, ckpts):
+        self.ref, self.ckpts = acts, ckpts
+
+
+def _mutate(rng, sim: Sim, acts: list, keys: list) -> None:
+    """Apply one to three random edits to the action list in place."""
+    for _ in range(rng.choice((1, 1, 2, 3))):
+        r = rng.random()
+        n = len(acts)
+        if r < 0.25 and n > 1:
+            i = rng.randrange(n - 1)
+            acts[i], acts[i + 1] = acts[i + 1], acts[i]
+        elif r < 0.45 and n > 1:
+            i = rng.randrange(n)
+            a = acts.pop(i)
+            acts.insert(max(0, min(n - 1, i + rng.randint(-6, 6))), a)
+        elif r < 0.6 and n:
+            i = rng.randrange(n)
+            if acts[i][0] not in sim.stage:
+                acts.pop(i)
+        elif r < 0.8:
+            q = rng.random()
+            if q < 0.25 and len(sim.sources) > 1:
+                a_src, b_src = rng.sample(sim.sources, 2)
+                pos = rng.randrange(n + 1)
+                for _k in range(rng.choice((1, 1, 2, 3, 4))):  # swap a whole group of villagers
+                    acts.insert(pos, ("move", f"{a_src}->{b_src}"))
+                continue
+            if q < 0.32:
+                a = ("lure", None)
+            elif q < 0.65:
+                a = ("villager", rng.choice(sim.sources))
+            else:
+                a = (rng.choice(keys), None)
+                if sim.items[a[0]].kind in ("tech", "age") and any(x[0] == a[0] for x in acts):
+                    continue
+            acts.insert(rng.randrange(n + 1), a)
+        elif n:
+            i = rng.randrange(n)
+            if acts[i][0] in ("villager", AUTO):
+                acts[i] = (acts[i][0], rng.choice(sim.sources))
+            elif acts[i][0] in BUILDER_OPTIONS:  # try another crew size for this building
+                acts[i] = (acts[i][0], rng.choice(BUILDER_OPTIONS[acts[i][0]]))
+            elif acts[i][0] == "move":
+                a_src = acts[i][1].split("->")[0]
+                acts[i] = ("move", f"{a_src}->{rng.choice(sim.sources)}")
+
+
+LS_T0_FRAC = 0.002  # annealing start temperature, as a fraction of the starting objective
+LS_STALL_FRAC = 0.2  # return to the best build order after this fraction of the budget without a new best
+
+
 def local_search(sc: Scenario, genome, seconds: float = 30.0, seed: int = 0, log=None,
                  sim: Sim | None = None, cb=None, stop=None, phase: str = "Refining",
                  partial: bool = False):
-    """Hill-climb on the action list using the simulator as evaluator."""
+    """Simulated annealing on the action list, using the simulator as evaluator.
+
+    A worse build order is accepted with probability exp(-worsening / T); T falls to zero over the time budget,
+    so the end is plain hill climbing. The best build order seen is returned."""
     import random
     import time
 
     rng = random.Random(seed)
     sim = sim or Sim(sc)
     sim.best_fin = math.inf
-    s0 = replay(sim, genome)
-    if s0 is None:
+    combo = genome[0]
+    rp = _Replayer(sim, combo)
+    first = rp.run(list(genome[1]), math.inf)
+    if first is None:
         return None
-    cur, cur_fin, cur_state = genome, sim.obj(s0), s0
-    sim.best_fin = cur_fin + 1e-6
+    s0, acts0, ck0 = first
+    rp.accept(acts0, ck0)
+    cur_obj = best_obj = sim.obj(s0)
+    best_acts, best_state, best_ck = acts0, s0, ck0
+    t0 = LS_T0_FRAC * cur_obj
     keys = [k for k in sim.items if k != "villager" and k in sim.allowed]
-    deadline = time.time() + seconds
+    start = time.time()
+    deadline = start + seconds
+    last_best_t = start
     last_cb, dirty = 0.0, False
     if cb:
-        cb(phase, cur_state.fin, _events(sim, cur_state), partial)
+        cb(phase, best_state.fin, _events(sim, best_state), partial)
     it = 0
-    while time.time() < deadline:
-        if stop and it % 50 == 0 and stop():
+    while True:
+        now = time.time()
+        if now >= deadline or (stop and it % 50 == 0 and stop()):
             break
         it += 1
-        combo, acts = cur[0], list(cur[1])
-        for _ in range(rng.choice((1, 1, 2, 3))):
-            r = rng.random()
-            n = len(acts)
-            if r < 0.25 and n > 1:
-                i = rng.randrange(n - 1)
-                acts[i], acts[i + 1] = acts[i + 1], acts[i]
-            elif r < 0.45 and n > 1:
-                i = rng.randrange(n)
-                a = acts.pop(i)
-                acts.insert(max(0, min(n - 1, i + rng.randint(-6, 6))), a)
-            elif r < 0.6 and n:
-                i = rng.randrange(n)
-                if acts[i][0] not in sim.stage and acts[i][0] != "init":
-                    acts.pop(i)
-            elif r < 0.8:
-                q = rng.random()
-                if q < 0.25 and len(sim.sources) > 1:
-                    a_src, b_src = rng.sample(sim.sources, 2)
-                    pos = rng.randrange(n + 1)
-                    for _k in range(rng.choice((1, 1, 2, 3, 4))):  # swap a whole group of villagers
-                        acts.insert(pos, ("move", f"{a_src}->{b_src}"))
-                    continue
-                if q < 0.32:
-                    a = ("lure", None)
-                elif q < 0.65:
-                    a = ("villager", rng.choice(sim.sources))
-                else:
-                    a = (rng.choice(keys), None)
-                    if sim.items[a[0]].kind in ("tech", "age") and any(x[0] == a[0] for x in acts):
-                        continue
-                acts.insert(rng.randrange(n + 1), a)
-            elif n:
-                i = rng.randrange(n)
-                if acts[i][0] == "villager":
-                    acts[i] = ("villager", rng.choice(sim.sources))
-                elif acts[i][0] in BUILDER_OPTIONS:  # try another crew size for this building
-                    acts[i] = (acts[i][0], rng.choice(BUILDER_OPTIONS[acts[i][0]]))
-                elif acts[i][0] == "move":
-                    a_src = acts[i][1].split("->")[0]
-                    acts[i] = ("move", f"{a_src}->{rng.choice(sim.sources)}")
-        cand = (combo, acts)
-        s = replay(sim, cand)
-        if s is not None and sim.obj(s) <= cur_fin + 1e-9:
-            if sim.obj(s) < cur_fin - 1e-9 and log:
-                log(f"iter {it}: {sim.obj(s):.1f}s")
-            cur, cur_fin, cur_state = cand, sim.obj(s), s
-            sim.best_fin = cur_fin + 1e-6
-            dirty = True
-            if cb and time.time() - last_cb > 0.3:
-                cb(phase, cur_state.fin, _events(sim, cur_state), partial)
-                last_cb, dirty = time.time(), False
+        frac = (now - start) / seconds
+        temp = t0 * (1.0 - frac) ** 2
+        if now - last_best_t > LS_STALL_FRAC * seconds and rp.ref is not best_acts:
+            rp.accept(best_acts, best_ck)  # stalled: go back to the best build order
+            cur_obj, last_best_t = best_obj, now
+        acts = list(rp.ref)
+        _mutate(rng, sim, acts, keys)
+        # a run that cannot be accepted (even by the annealing) is abandoned once it passes this time
+        limit = cur_obj + 8.0 * temp + 1e-6
+        res = rp.run(acts, limit)
+        if res is None:
+            continue
+        s, used, ck = res
+        o = sim.obj(s)
+        d = o - cur_obj
+        if d <= 1e-9 or (temp > 0 and o < limit and rng.random() < math.exp(-d / temp)):
+            rp.accept(used, ck)
+            cur_obj = o
+            if o < best_obj - 1e-9 or (o <= best_obj + 1e-9 and len(used) <= len(best_acts)):
+                if o < best_obj - 1e-9:
+                    last_best_t = now
+                    if log:
+                        log(f"iter {it}: {o:.1f}s")
+                best_obj, best_acts, best_state, best_ck = o, used, s, ck
+                dirty = True
+                if cb and now - last_cb > 0.3:
+                    cb(phase, best_state.fin, _events(sim, best_state), partial)
+                    last_cb, dirty = now, False
     if cb and dirty:
-        cb(phase, cur_state.fin, _events(sim, cur_state), partial)
-    return SearchResult(cur_state.fin, _events(sim, cur_state), sc, it, genome=cur, state=cur_state,
-                        score=cur_fin, idle_s=cur_state.idle)
+        cb(phase, best_state.fin, _events(sim, best_state), partial)
+    sim.best_fin = math.inf
+    return SearchResult(best_state.fin, _events(sim, best_state), sc, it, genome=(combo, best_acts),
+                        state=best_state, score=best_obj, idle_s=best_state.idle)
 
 
 def _ls_worker(sc, genome, seconds, seed):
@@ -1224,6 +1437,9 @@ def optimize(sc: Scenario, beam_widths=(30,), ls_seconds: float = 30.0, stage_ls
                 continue
             r = local_search(sc, c.genome, ls_seconds / len(cands), log=log, cb=cb, stop=stop,
                              phase=f"Final refinement ({i + 1}/{len(cands)})", partial=False)
+            if r is None:
+                warnings.warn("refinement skipped: a candidate build order did not replay to the target",
+                              RuntimeWarning, stacklevel=2)
             refined.append(r if r is not None and r.score <= c.score else c)
         best = min(refined, key=lambda c: c.score)
         if log:
