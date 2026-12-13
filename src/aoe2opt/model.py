@@ -21,9 +21,10 @@ def add_map_buildings(items: dict[str, Item], map_name: str | None = None) -> No
     `map_name=None` adds both (used by the GUI to name and draw them)."""
     if "mill" not in items:
         return
-    wanted = [(BERRY_MILL, "Mill (berries)")]
+    kind = items["mill"].name.split(" (")[0]  # "Mill", or "Settlement" for civs that build Settlements
+    wanted = [(BERRY_MILL, f"{kind} (berries)")]
     if map_name is None or any(b == CHICKEN_MILL for b, _ in MAPS[map_name].near_dropoff.values()):
-        wanted.append((CHICKEN_MILL, "Mill (chickens)"))
+        wanted.append((CHICKEN_MILL, f"{kind} (chickens)"))
     for key, label in wanted:
         items[key] = replace(items["mill"], key=key, name=label, cost=dict(items["mill"].cost))
 

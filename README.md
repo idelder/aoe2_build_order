@@ -82,8 +82,9 @@ villagers and discourage needless villager reshuffling. See [docs/architecture.m
 
 ## Limitations
 
-No market or trade, no extra Town Centers unless they are a target, no Berber walk speed, and some civilisation
-bonuses are listed in `Civ.unmodelled` rather than simulated. Treat results as a strong starting point.
+No market or trade, no extra Town Centers unless they are a target, and the civilisation bonuses the model cannot
+express (combat, fishing, trade, garrisons) are listed in `Civ.unmodelled` rather than simulated. Treat results as a
+strong starting point.
 
 ## Licence
 

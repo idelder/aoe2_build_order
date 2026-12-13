@@ -52,8 +52,18 @@ TECH_BONUS = {
     "stone_mining": {"stone": 0.15}, "stone_shaft_mining": {"stone": 0.15},
 }
 FARM_TECH_FOOD = {"horse_collar": 75.0, "heavy_plow": 125.0, "crop_rotation": 175.0}
+# Khitans: Pastures replace Farms. A Pasture holds 3 animals x 115 food and is worked by 2 herders; each Mill tech
+# adds animals to Pastures built afterwards (345 -> 460 -> 690 -> 1035 food). Herders work ~3% faster than farmers.
+# Source: civ notes after the Dec 2025 / Feb 2026 patches (note.com/uorijemat, "Civilization Notes (13) Khitans").
+PASTURE_FOOD = 345.0
+PASTURE_TECH_FOOD = {"domestication": 115.0, "pastoralism": 230.0, "transhumance": 345.0}
+PASTURE_VILLAGERS = 2
+PASTURE_RATE_MULT = 1.027  # +7% after update 147949, then herders -4% in update 169123 (Feb 2026)
 # Techs the economy model cares about (the search may research them even if not a target).
-ECON_TECHS = list(TECH_BONUS) + list(FARM_TECH_FOOD) + ["wheelbarrow", "hand_cart"]
+ECON_TECHS = list(TECH_BONUS) + list(FARM_TECH_FOOD) + list(PASTURE_TECH_FOOD) + ["wheelbarrow", "hand_cart"]
+# "Economic upgrades" for civ bonuses (Vietnamese, Burgundians, Wei): the carry techs and the Mill, Lumber Camp and
+# Mining Camp techs.
+ECONOMIC_UPGRADES = frozenset(ECON_TECHS)
 
 FARM_FOOD = 175.0
 VILLAGERS_PER_FARM = 1
@@ -182,6 +192,31 @@ class Civ:
     age_cost_mult: dict = field(default_factory=dict)  # age key or 'all' -> {resource: multiplier}
     age_time_mult: float = 1.0
     train_time_mult: dict = field(default_factory=dict)  # item key -> mult
+    # unit cost bonuses: (category, resources or None for all, {age: multiplier from that age on})
+    unit_cost: tuple = ()
+    # tech cost/time bonuses: (selector, resources or None for all, {age: multiplier from that age on}, time multiplier)
+    # selector: "all", "economic", ("at", buildings), ("keys", item keys)
+    tech_cost: tuple = ()
+    instant_techs: tuple = ()  # tech names researched instantly (Goths: Loom)
+    age_up_res: dict = field(default_factory=dict)  # resources received on reaching each new Age (Ethiopians, ...)
+    age_up_vills: int = 0  # villagers each Town Center spawns on reaching each new Age (Bengalis)
+    econ_tech_vills: int = 0  # free villagers per economic upgrade researched (Wei)
+    tech_gold: float = 0.0  # gold received per technology researched (Spanish)
+    build_grant: dict = field(default_factory=dict)  # building key -> resources received when it is built
+    animal_food_mult: dict = field(default_factory=dict)  # source -> food per animal multiplier (Tatars, Goths)
+    hunt_carry_add: int = 0  # extra carry capacity for hunters (Goths)
+    no_decay: bool = False  # Jurchens: meat does not decay
+    farm_tech_mult: float = 1.0  # Sicilians: farm upgrades give more food
+    build_time_mult: dict = field(default_factory=dict)  # building key -> construction time multiplier
+    villager_speed: dict = field(default_factory=dict)  # age key -> villager walk speed multiplier (Berbers)
+    extra_res: dict = field(default_factory=dict)  # source -> extra food/resource available (Gurjaras forage)
+    byproduct: dict = field(default_factory=dict)  # source -> (resource, amount per unit gathered)
+    folwark_share: float = 0.0  # Poles: share of each new farm's food (and farm-upgrade food) received at once
+    tech_effect_mult: dict = field(default_factory=dict)  # tech group -> multiplier on gather-tech effects (Armenians)
+    start_bld: dict = field(default_factory=dict)  # buildings owned at the start (Georgians: a Mule Cart)
+    unit_time: tuple = ()  # (unit category, train/upgrade time multiplier) (Khitans)
+    tc_sheep: int = 0  # sheep each new Town Center spawns from Castle Age on (Tatars)
+    pop_by_age: dict = field(default_factory=dict)  # age key -> extra population space from that age (Goths)
     unmodelled: tuple = ()  # economy-relevant bonus lines the model cannot express
 
 

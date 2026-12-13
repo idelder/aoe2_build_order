@@ -14,11 +14,11 @@ import itertools
 import math
 import warnings
 from collections import defaultdict, deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import pandas as pd
 
-from .catalog import AGE_ADVANCE_REQ, RES, build_catalog, resolve_targets
+from .catalog import AGE_ADVANCE_REQ, RES, build_catalog, load_raw, resolve_targets
 from .model import AGE_ITEMS, ECON_BASE, MILL_KEYS, _apply_civ, _closure, add_map_buildings
 from .params import (
     BERRY_MAX_VILLS,
@@ -38,11 +38,16 @@ from .params import (
     DEER_GAP_S,
     DEFAULT_DIST,
     ECON_TECHS,
+    ECONOMIC_UPGRADES,
     FARM_FOOD,
     FARM_TECH_FOOD,
     FARMS_PER_DROPOFF,
     LURE_S,
     MAPS,
+    PASTURE_FOOD,
+    PASTURE_RATE_MULT,
+    PASTURE_TECH_FOOD,
+    PASTURE_VILLAGERS,
     SECONDARY_TC_WALK_MULT,
     SHEEP_FOOD,
     SOURCES,
@@ -64,6 +69,7 @@ MOVE_PEN = 0.5  # objective seconds per group of villagers moved between two tas
 UNREACHABLE_S = 1e4  # estimated seconds for a resource with no income and no villagers coming
 GRID_S = 5.0  # time grid the simulator steps on (see Sim.advance)
 RI = {r: i for i, r in enumerate(RES)}
+AGE_NAMES = ("dark", "feudal", "castle", "imperial")
 EV_BLD, EV_RET, EV_TECH, EV_VARR, EV_LURE, EV_DEER, EV_BACK = 0, 1, 2, 3, 4, 5, 6
 # buildings put up at the resource itself: their builders start gathering there with no walk back
 RESOURCE_BUILDINGS = frozenset({"town_center", "lumber_camp", "mining_camp", *MILL_KEYS})
@@ -142,17 +148,35 @@ class Sim:
             target["town_center"] -= 1
             if target["town_center"] <= 0:
                 del target["town_center"]
+        # Khitans: Pastures replace Farms. The Pasture takes the farm's place in the model (see the farm_* settings).
+        self.pasture = "farm" not in items and "pasture" in items
+        if self.pasture:
+            items["farm"] = replace(items.pop("pasture"), key="farm")
+            if "pasture" in target:
+                target["farm"] = max(target.pop("pasture"), target.get("farm", 0))
+        self._civ_item_rules(items, civ_bonus(sc.civ))
         resolved = resolve_targets(target, items)
         econ = [k for k in ECON_BASE + ECON_TECHS if k in items and k not in auto]
         self.items = {k: items[k] for k in sorted(_closure(items, list(resolved) + econ))}
         self.civ = civ_bonus(sc.civ)
         self.map = copy.deepcopy(MAPS[sc.map_name])
-        for k in ("sheep", "berries", "wood_tc"):  # Mayans: resources last longer
+        for k, extra in self.civ.extra_res.items():  # e.g. Gurjaras start with extra forage bushes
+            if self.map.caps.get(k) is not None:
+                self.map.caps[k] += extra
+        for k in ("berries", "wood_tc"):  # Mayans: resources last longer (animals: see self.animals)
             if self.map.caps.get(k):
                 self.map.caps[k] *= self.civ.resource_mult
+        # food per animal and decay per second, after civ bonuses
+        self.animals = {src: (food * self.civ.resource_mult * self.civ.animal_food_mult.get(src, 1.0),
+                              0.0 if self.civ.no_decay else rot) for src, (food, rot) in ANIMALS.items()}
+        # farms (or Khitan Pastures): food per new farm, food the Mill techs add, villagers per farm
+        self.farm_base = PASTURE_FOOD if self.pasture else FARM_FOOD
+        self.farm_tech_food = {k: v * self.civ.farm_tech_mult
+                               for k, v in (PASTURE_TECH_FOOD if self.pasture else FARM_TECH_FOOD).items()}
+        self.vills_per_farm = PASTURE_VILLAGERS if self.pasture else VILLAGERS_PER_FARM
         # which building a source needs for drop-off (Khmer farmers drop off at the Town Center)
         self.src_bld = {s: v[3] for s, v in SOURCES.items()}
-        if self.civ.farm_no_mill:
+        if self.civ.farm_no_mill or self.pasture:  # herders drop off at the Pasture itself
             self.src_bld["farm"] = None
             if "farm" in self.items:
                 self.items["farm"].reqs = [r for r in self.items["farm"].reqs if r != "mill"]
@@ -172,17 +196,13 @@ class Sim:
             self.allowed |= _closure(self.items, ["town_center"])
         self.sources = [s for s in SOURCES
                         if self.map.caps.get(s, 0) != 0 and not (self.src_bld[s] and self.src_bld[s] not in self.items)]
-        # gather rate per source for each carry stage (none / Wheelbarrow / Hand Cart)
-        self.rate_tbl = {s: [SOURCES[s][1] * gather_eff(s, self.map.dist.get(s, DEFAULT_DIST[s]), cm, sm,
-                                                       self.civ.carry_add)
-                             * self.civ.gather_mult.get(s, 1.0) for cm, sm in CARRY_STAGES]
-                         for s in self.sources}
+        # gather rate per source for each carry stage (none / Wheelbarrow / Hand Cart); a civ whose villagers walk
+        # faster from Feudal Age on (Berbers) gets a second set of tables for then
+        vs = self.civ.villager_speed
+        self.rate_tbl, self.near_rates = self._rate_tables(vs.get("dark", 1.0))
+        self.rate_tbl_late, self.near_rates_late = (self._rate_tables(vs["feudal"]) if "feudal" in vs
+                                                    else (self.rate_tbl, self.near_rates))
         self.base = {s: tbl[0] for s, tbl in self.rate_tbl.items()}
-        # sources that speed up once a nearer drop-off building exists: source -> (building, rates per stage)
-        self.near_rates = {
-            s: (b, [SOURCES[s][1] * gather_eff(s, tiles, cm, sm, self.civ.carry_add)
-                    * self.civ.gather_mult.get(s, 1.0) for cm, sm in CARRY_STAGES])
-            for s, (b, tiles) in self.map.near_dropoff.items() if s in self.sources}
         boom = ["town_center"] if "villager" in self.targets and "town_center" in self.items else []
         self.chain = [k for k in _closure(self.items, [*self.targets, *boom])
                       if k not in self.targets and k != "villager"]
@@ -208,9 +228,85 @@ class Sim:
                 self.limit[k] = building_limit.get(k, max(default, self.targets.get(k, 0)))
             else:
                 self.limit[k] = 1
+        # population room per building (houses, Town Centers, Settlements) after civ bonuses
+        self.pop_room = {k: it.produces_pop_room + (self.civ.tc_pop_extra if k == "town_center"
+                                                    else self.civ.house_pop_extra)
+                         for k, it in self.items.items() if it.produces_pop_room}
+        self.pop_room.setdefault("town_center", 5 + self.civ.tc_pop_extra)
         self.tmax = float(sc.horizon_s)
         self.best_fin = math.inf
         self.auto_q: deque = deque()  # sources for autopilot villagers, filled only while replaying a build order
+
+    def _rate_tables(self, speed: float):
+        """Gather rate per source and carry stage at a villager walk-speed multiplier, and the same for sources
+        that drop off closer once a nearer building exists (source -> (building, rates))."""
+        civ = self.civ
+
+        def rate(s, dist, cm, sm):
+            carry = civ.carry_add + (civ.hunt_carry_add if s in ("boar", "deer") else 0)
+            mult = civ.gather_mult.get(s, 1.0) * (PASTURE_RATE_MULT if s == "farm" and self.pasture else 1.0)
+            return SOURCES[s][1] * gather_eff(s, dist, cm, sm * speed, carry) * mult
+
+        tbl = {s: [rate(s, self.map.dist.get(s, DEFAULT_DIST[s]), cm, sm) for cm, sm in CARRY_STAGES]
+               for s in self.sources}
+        near = {s: (b, [rate(s, tiles, cm, sm) for cm, sm in CARRY_STAGES])
+                for s, (b, tiles) in self.map.near_dropoff.items() if s in self.sources}
+        return tbl, near
+
+    @staticmethod
+    def _unit_in(cat: str, k: str, it, classes: set) -> bool:
+        """Is unit `k` in a civ-bonus unit category? Categories follow the game's armour classes (1 infantry,
+        8 cavalry, 15 archers, 20 siege, 23 gunpowder, 25 monks, 27 spearmen, 30 camels, 38 skirmishers)."""
+        if k == "villager":
+            return cat == "all"
+        return {
+            "all": True,
+            "infantry": 1 in classes,
+            "foot_archer": 15 in classes and not classes & {8, 23},
+            "ranged_soldiers": 15 in classes,
+            "cavalry_archer": k in ("cavalry_archer", "heavy_cavalry_archer"),
+            "camel_rider": 30 in classes,
+            "skirmisher": 38 in classes,
+            "spearman_line": 27 in classes,
+            "military": 25 not in classes and it.at not in ("town_center", "market", "monastery"),
+            "scout_cavalry_line": k in ("scout", "light_cav", "hussar", "winged_hussar"),
+            "siege_weapons": 20 in classes,
+            "siege_workshop_units": it.at == "siege_workshop",
+            "stable_units": it.at == "stable",
+            "gunpowder": 23 in classes,
+        }.get(cat, False)
+
+    def _civ_item_rules(self, items, civ) -> None:
+        """Bake static civ time effects into the items and collect age-dependent cost rules (self.cost_rules:
+        item key -> [(resources or None for all, {age: multiplier from that age on})])."""
+        units = load_raw()["data"]["Unit"]
+        self.cost_rules: dict = {}
+        for k, it in items.items():
+            rules = []
+            if it.kind == "unit":
+                rec = units.get(str(it.data_id), {})
+                classes = {a["Class"] for a in rec.get("Armours", [])}
+                rules += [(res, ages) for cat, res, ages in civ.unit_cost if self._unit_in(cat, k, it, classes)]
+                for cat, tm in civ.unit_time:
+                    if self._unit_in(cat, k, it, classes):
+                        it.time *= tm
+                        up = items.get(f"up_{it.data_id}")  # the upgrade to this unit researches faster too
+                        if up is not None:
+                            up.time *= tm
+            elif it.kind == "tech":
+                for sel, res, ages, tmult in civ.tech_cost:
+                    hit = (sel == "all" or (sel == "economic" and k in ECONOMIC_UPGRADES)
+                           or (isinstance(sel, tuple) and sel[0] == "at" and it.at in sel[1])
+                           or (isinstance(sel, tuple) and sel[0] == "keys" and k in sel[1]))
+                    if hit:
+                        rules.append((res, ages))
+                        it.time *= tmult
+                if it.name in civ.instant_techs:
+                    it.time = 0.0
+            elif it.kind == "building":
+                it.time *= civ.build_time_mult.get(k, 1.0)
+            if rules:
+                self.cost_rules[k] = rules
 
     # ---- state helpers -------------------------------------------------
     def initial_states(self):
@@ -232,8 +328,8 @@ class Sim:
         s.vills = {}
         for src in combo:
             s.vills[src] = s.vills.get(src, 0) + 1
-        s.bld = {"town_center": 1}
-        s.free = {"town_center": [0.0]}
+        s.bld = {"town_center": 1, **civ.start_bld}
+        s.free = {"town_center": [0.0], **{k: [0.0] * n for k, n in civ.start_bld.items()}}
         s.techs, s.own, s.ev = set(), {}, []
         s.left = {k: (float(v) if v is not None else math.inf) for k, v in self.map.caps.items()}
         s.left["farm"] = 0.0
@@ -242,6 +338,9 @@ class Sim:
         s.left["deer"] = 0.0  # deer arrive one by one (scout-pushed), see EV_DEER below
         s.alive = {"sheep": int(s.left.get("sheep", 0) // SHEEP_FOOD), "boar": 0, "deer": 0,
                    "chicken": int(s.left.get("chicken", 0) // CHICKEN_FOOD)}  # chickens are there from the start
+        for a in ("sheep", "chicken"):
+            if a in s.left:
+                s.left[a] = s.alive[a] * self.animals[a][0]
         s.cfood = {"sheep": 0.0, "boar": 0.0, "deer": 0.0, "chicken": 0.0}
         s.rotted = {"sheep": 0.0, "boar": 0.0, "deer": 0.0, "chicken": 0.0}
         for i in range(int(round(self.map.caps.get("deer", 0) / DEER_FOOD))):
@@ -250,14 +349,27 @@ class Sim:
 
     def age_key(self, s) -> str:
         n = sum(a in s.techs for a in AGE_ITEMS)
-        return ("dark", "feudal", "castle", "imperial")[n]
+        return AGE_NAMES[n]
 
     def cost_of(self, s, it):
-        """Item cost now; a civ's villager discount depends on the current age."""
+        """Item cost now: civ discounts can depend on the current age (villagers, unit and tech cost bonuses)."""
+        rules = self.cost_rules.get(it.key)
+        if not rules and not (it.key == "villager" and self.civ.villager_cost_by_age):
+            return it.cost
+        age = self.age_key(s)
+        cost = dict(it.cost)
         if it.key == "villager" and self.civ.villager_cost_by_age:
-            m = self.civ.villager_cost_by_age.get(self.age_key(s), 1.0)
-            return {r: c * m for r, c in it.cost.items()}
-        return it.cost
+            m = self.civ.villager_cost_by_age.get(age, 1.0)
+            cost = {r: c * m for r, c in cost.items()}
+        if rules:
+            cur = AGE_NAMES.index(age)
+            for res, ages in rules:
+                m = 1.0
+                for i in range(cur + 1):
+                    m = ages.get(AGE_NAMES[i], m)
+                for r in (res or RES):
+                    cost[r] *= m
+        return cost
 
     def speed_at(self, s, it) -> float:
         """Work-rate multiplier for items made at the Town Center (e.g. Persians, by age)."""
@@ -271,8 +383,8 @@ class Sim:
     def pop_cap(self, s):
         if self.civ.no_houses:
             return 200
-        return ((5 + self.civ.house_pop_extra) * s.bld.get("house", 0)
-                + (5 + self.civ.tc_pop_extra) * s.bld.get("town_center", 0))
+        extra = sum(v for a, v in self.civ.pop_by_age.items() if f"age_{a}" in s.techs)
+        return min(200, extra + sum(n * self.pop_room.get(k, 0) for k, n in s.bld.items()))
 
     def rates(self, s):
         inc = [0.0] * 4
@@ -285,13 +397,14 @@ class Sim:
             elif src == "berries":
                 n = min(n, BERRY_MAX_VILLS)
             elif src in ANIMALS:
-                n = min(n, GATHER_CAP[src] * (s.alive[src] + math.ceil(s.cfood[src] / ANIMALS[src][0] - 1e-9)))
+                n = min(n, GATHER_CAP[src] * (s.alive[src] + math.ceil(s.cfood[src] / self.animals[src][0] - 1e-9)))
             inc[RI[res]] += n * self.vrate(s, src)
         return inc
 
     def farm_food(self, s):
-        """Food a newly built farm holds: 175 plus the farm techs researched so far."""
-        return (FARM_FOOD + sum(b for t, b in FARM_TECH_FOOD.items() if t in s.techs)) * self.civ.resource_mult
+        """Food a newly built farm (or Pasture) holds: its base plus the Mill techs researched so far."""
+        tech = sum(b for t, b in self.farm_tech_food.items() if t in s.techs)
+        return (self.farm_base + tech) * self.civ.resource_mult
 
     def live_farms(self, s) -> int:
         """Farms that still hold food. Capacity per farm is tracked (farm_total) because farms built
@@ -304,21 +417,22 @@ class Sim:
 
     def farm_slots(self, s):
         """Villager slots on farms that still hold food (an exhausted farm offers none)."""
-        return VILLAGERS_PER_FARM * self.live_farms(s)
+        return self.vills_per_farm * self.live_farms(s)
 
     def _bonus(self, s, grp):
-        bonus = 1.0
+        bonus = 0.0
         for tk in s.techs:
             tb = TECH_BONUS.get(tk)
             if tb:
                 bonus += tb.get(grp, 0)
-        return bonus
+        return 1.0 + bonus * self.civ.tech_effect_mult.get(grp, 1.0)
 
     def vrate(self, s, src):
         """Food/wood/... per villager-second on `src` given researched carry and gather techs."""
         stage = 2 if "hand_cart" in s.techs else 1 if "wheelbarrow" in s.techs else 0
-        near = self.near_rates.get(src)
-        table = near[1] if near and s.bld.get(near[0], 0) > 0 else self.rate_tbl[src]
+        late = "age_feudal" in s.techs
+        near = (self.near_rates_late if late else self.near_rates).get(src)
+        table = near[1] if near and s.bld.get(near[0], 0) > 0 else (self.rate_tbl_late if late else self.rate_tbl)[src]
         return table[stage] * self._bonus(s, SOURCES[src][4])
 
     def _integrate(self, s, t2):
@@ -338,15 +452,23 @@ class Sim:
             s.res[RI[res]] += amt
             s.gr[RI[res]] += amt
             s.gathered += amt
+            if src in self.civ.byproduct:
+                self._byproduct(s, src, amt)
         for src in ANIMALS:
             if src in self.base:
                 self._animal(s, src, s.vills.get(src, 0), dt)
         s.t = t2
 
+    def _byproduct(self, s, src, amt):
+        """A second resource some civs earn while gathering (Portuguese, Shu, Varangians, Poles)."""
+        r, per = self.civ.byproduct[src]
+        s.res[RI[r]] += amt * per
+        s.gr[RI[r]] += amt * per
+
     def _animal(self, s, src, n, dt):
         """Gatherers share the killed carcasses; each carcass rots on its own. A new animal is
         killed only when no carcass with food is left."""
-        food, rot = ANIMALS[src]
+        food, rot = self.animals[src]
         cap = GATHER_CAP[src]
         res = SOURCES[src][0]
         per_vill = self.vrate(s, src)
@@ -370,6 +492,8 @@ class Sim:
             s.res[RI[res]] += got
             s.gr[RI[res]] += got
             s.gathered += got
+            if src in self.civ.byproduct:
+                self._byproduct(s, src, got)
             remaining -= step
         s.left[src] = s.alive[src] * food + s.cfood[src]
 
@@ -417,30 +541,61 @@ class Sim:
                     food = self.farm_food(s)
                     s.left["farm"] += food
                     s.farm_total += food
+                    s.res[0] += self.civ.folwark_share * food  # Poles: the Folwark pays a share at once
+                for r, amt in self.civ.build_grant.get(key, {}).items():  # e.g. Saxon camps, Wu military buildings
+                    s.res[RI[r]] += amt
+                if key == "town_center" and self.civ.tc_sheep and "age_castle" in s.techs:  # Tatars
+                    s.alive["sheep"] += self.civ.tc_sheep
+                    s.left["sheep"] = s.left.get("sheep", 0.0) + self.civ.tc_sheep * self.animals["sheep"][0]
             elif kind in (EV_RET, EV_VARR, EV_BACK):
                 s.vills[key] = s.vills.get(key, 0) + 1
             elif kind == EV_LURE:
                 s.alive["boar"] += 1
-                s.left["boar"] += BOAR_FOOD
+                s.left["boar"] += self.animals["boar"][0]
             elif kind == EV_DEER:
                 s.alive["deer"] += 1
-                s.left["deer"] += DEER_FOOD
+                s.left["deer"] += self.animals["deer"][0]
             else:
-                if key in FARM_TECH_FOOD:  # existing farms get a share of the bonus, scaled by what is left
+                if key in self.farm_tech_food and not self.pasture:
+                    # existing farms get the bonus in proportion to the food they have left (update 169123,
+                    # Feb 2026); a Pasture tech only adds animals to Pastures built afterwards
                     live = self.live_farms(s)
                     if live:
                         frac = min(1.0, s.left["farm"] / (live * s.farm_total / s.bld["farm"]))
-                        added = live * FARM_TECH_FOOD[key] * self.civ.resource_mult * frac * frac
+                        added = live * self.farm_tech_food[key] * self.civ.resource_mult * frac
                         s.left["farm"] += added
                         s.farm_total += added
+                        s.res[0] += self.civ.folwark_share * added
                 s.techs.add(key)
                 for tk, age in self.civ.auto_techs.items():
                     if age == key:
                         s.techs.add(tk)
+                civ = self.civ
+                if key in AGE_ITEMS:
+                    for r, amt in civ.age_up_res.items():  # Ethiopians, Dravidians
+                        s.res[RI[r]] += amt
+                    if civ.age_up_vills:  # Bengalis: each Town Center spawns villagers
+                        self._spawn(s, civ.age_up_vills * s.bld.get("town_center", 1))
+                else:
+                    if civ.tech_gold:  # Spanish
+                        s.res[RI["Gold"]] += civ.tech_gold
+                    if civ.econ_tech_vills and key in ECONOMIC_UPGRADES:  # Wei
+                        self._spawn(s, civ.econ_tech_vills)
         self._integrate(s, t2)
         if reassign:
             self._reassign_dead(s)
         self._snap(s)
+
+    def _spawn(self, s, n: int) -> None:
+        """Free villagers appear at the Town Center and walk to the bottleneck resource (counted as trained)."""
+        for _ in range(n):
+            srcs = self.pick_sources(s, self.eligible(s))
+            if not srcs:
+                return
+            src = srcs[0]
+            s.pop += 1
+            s.own["villager"] = s.own.get("villager", 0) + 1
+            self._push(s, s.t + self.map.walk_s.get(src, 8), EV_VARR, src)
 
     def _push(self, s, t, kind, key):
         s.seq += 1
@@ -481,12 +636,12 @@ class Sim:
                     return False
             elif r not in s.techs:
                 return False
-        if it.key == "farm" and s.own.get("farm", 0) >= self.farm_capacity(s):
+        if it.key == "farm" and not self.pasture and s.own.get("farm", 0) >= self.farm_capacity(s):
             return False
         if it.kind == "age" and not self.civ.no_age_buildings:
             alts = [(tuple(b for b in bset if b in self.items), need)
                     for bset, need in AGE_ADVANCE_REQ[it.key[4:]]]
-            if not any(bset and sum(self.has_building(s, b) for b in bset) >= min(need, len(bset))
+            if not any(bset and sum(self.items[b].age_weight for b in bset if self.has_building(s, b)) >= need
                        for bset, need in alts):
                 return False
         return True
@@ -845,7 +1000,7 @@ class Sim:
                     and sum(s.bld.get(b, 0) + sc_own.get(b, 0) for b in (MILL_KEYS if r == "mill" else (r,))) < 1)
                    or (self.items[r].kind != "building" and sc_own.get(r, 0) < 1) for r in it.reqs):
                 continue
-            if k == "farm" and sc_own.get("farm", 0) >= self.farm_capacity(s, queued=True):
+            if k == "farm" and not self.pasture and sc_own.get("farm", 0) >= self.farm_capacity(s, queued=True):
                 continue
             if k == "house":
                 cap = (5 + self.civ.house_pop_extra) * (sc_own.get("house", 0) + 1)

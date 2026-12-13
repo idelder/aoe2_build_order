@@ -16,7 +16,10 @@ src/aoe2opt/
 ## Flow
 
 1. `Scenario` (civ, map, starting villagers/resources, target dict, penalties) describes the problem.
-2. `catalog.build_catalog(civ)` produces `Item`s; `model._apply_civ` applies civ discounts; `model._closure`
+2. `catalog.build_catalog(civ)` produces `Item`s for the nodes the civ's tree marks available (regional buildings such
+   as Settlements and Mule Carts become copies in the Mill / Lumber Camp / Mining Camp roles; a Pasture replaces the
+   Farm). `civbonus.load_civ` turns the civ's help text into `Civ` fields (costs and times by age, age-up grants,
+   build grants, animal food, second resources, ...) that `Sim` bakes into items or applies on events; `model._apply_civ` applies civ discounts; `model._closure`
    adds everything the target needs (buildings, techs, age-ups).
 3. `search.Sim` simulates a build order. State advances event to event (building done, villager returns, tech done,
    boar lured, deer arrival). An *action* is: queue an item (waits until affordable and unlocked), train a villager

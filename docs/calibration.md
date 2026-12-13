@@ -1,4 +1,4 @@
-﻿# Calibration notes
+# Calibration notes
 
 What the model assumes, where each number comes from, and how it compares with reference builds.
 Reference data is in [research/](research) (collected by a research agent; see `constants.md`,
@@ -25,17 +25,17 @@ informative. Caveats: reference "arrival" is the page's "perfect landing time"; 
 |---|---|---|
 | Villager train time | 25 s | wiki, high confidence |
 | Gather rates (wood/gold/stone/berries/sheep/hunt/farm) | 0.39 / 0.38 / 0.36 / 0.31 / 0.33 / 0.41 / 0.32 per s | wiki Villager page |
-| Carry capacity | 10; huntables 35 | wiki Villager page |
+| Carry capacity | 10; huntables 35 | wiki Villager page. **Disputed** (Dec 2026 check): some sources imply hunters carry 10 like everyone else (the Goth "+15" bonus reads more naturally on a base of 10). Kept at 35 because the Feudal timings below are calibrated with it; worth an in-game test. |
 | Villager walk speed | 0.8 tiles/s | wiki |
-| Arabia food | 8 sheep x100, 2 boar x340, 6 berries x125 = 750 | wiki Arabia/Boar/Berry pages (conflicts noted) |
+| Arabia food | 8 sheep x100, 2 boar x340, 6 berries x125 = 750 | wiki Arabia/Boar/Berry pages (conflicts noted). Deer: the map now has 3-4 (2-4 per the wiki), and since Feb 2026 the number of extra huntables varies; the model's 4 is the optimistic end. Wild chicken 75 food since the Dec 2025 update (65 before). |
 | Straggler wood | 5 trees x125 = 625 | wiki Tree page (tree count is the user's figure, not sourced) |
 | Farm | 60 wood, 15 s, 175 food, 1 villager | wiki / user |
-| Farm techs | Horse Collar +75, Heavy Plow +125, Crop Rotation +175 food per farm (not gather rate) | aoe2db.com |
+| Farm techs | Horse Collar +75, Heavy Plow +125, Crop Rotation +175 food per farm (not gather rate) | aoe2db.com. Since update 169123 (Feb 2026) existing farms get the upgrade in proportion to the food they have left (modelled linearly; it was a squared fraction before). Heavy Plow's +1 farmer carry is not modelled. |
 | Wood techs | +20%, +20%, +10% | aoe2db.com, wiki |
 | Gold/stone techs | +15% each | aoe2db.com |
 | Wheelbarrow / Hand Cart | +25% / +50% carry, +10% speed each (capacity 10 -> 13 -> 20) | aoe2db.com, wiki |
 | Boar / carcass rot | 0.4 / 0.25 food per s per carcass | wiki Hunt page, user |
-| Max gatherers per carcass | 6 (sheep/deer), 8 (boar) | user |
+| Max gatherers per carcass | 6 (sheep/deer), 8 (boar) | user. No source found for a hard cap (rules of thumb); only the Pasture's 2 herders is a game rule. |
 | Feudal / Castle requirements | any 2 of Barracks, Mill, Lumber Camp, Mining Camp / any 2 of Archery Range, Stable, Blacksmith, Market | wiki, ageofempires.com |
 | Imperial requirement | 2 of Monastery, University, Siege Workshop, or 1 Castle | wiki, ageofempires.com |
 | Building prerequisites | Farm/Market need Mill, Archery Range/Stable need Barracks, Siege Workshop needs Blacksmith | `building_prereqs.md` |
@@ -45,6 +45,47 @@ informative. Caveats: reference "arrival" is the page's "perfect landing time"; 
 | Walk distances (tiles): sheep/boar 0, berries/gold/stone/camp wood 1, farm 1.5, stragglers 2.5 | | user |
 | Walk time from the Town Center to a source (s) | sheep 1, boar 1, stragglers 3, berries 8, farm 5, camp wood/gold/stone 12 | rough guesses, except as stated by user |
 | Max berry gatherers | 10 | user |
+
+## Constants check (Dec 2026)
+
+Checked against the game data in aoe2techtree (which matches DE update 188329, Oct 2026) and the official patch notes
+(Dec 2025 update, updates 169123, 185872, 188329). Confirmed: base gather rates, carry 10, walk speed 0.8, Wheelbarrow /
+Hand Cart (+10% speed each, carry 13 / 20), wood / gold / stone tech bonuses, farm cost and food, sheep / deer / berry /
+boar / chicken food, villager / Loom / House / Town Center / camp costs and times, Age costs and times and their
+building requirements, the builder formula, and starting resources. Open questions are marked in the table above
+(hunter carry, deer count, gatherer caps); the calibrated chicken rate (0.28) is lower than the wiki's hint that
+chickens are gathered at the forage rate (0.31).
+
+## Civilisations
+
+**Availability** comes from the per-civ tree files (aoe2techtree, identical to upstream as of update 188329). Every
+generic node is listed for every civ; ones a civ lacks are marked `NotAvailable` and are skipped (before Dec 2026 they
+were not, so e.g. Aztecs could build a Stable and Khitans Farms).
+
+**Regional buildings** are modelled as copies in the role of the building they replace, so a civ still needs one at
+each resource site:
+- Settlement (Incas, Tupi, Mapuche, Muisca): Mill, Lumber Camp and Mining Camp roles; 125 wood, +5 population, counts
+  as two buildings for Feudal Age; all economy techs are researched there. Incas "Houses and Settlements +5
+  population" is read as 10 per Settlement (the wording is ambiguous).
+- Mule Cart (Armenians, Georgians): Lumber Camp and Mining Camp roles; built like a building with one villager
+  (assumption). Georgians start with one, in the Lumber Camp role.
+- Fortified Church: Monastery role. Folwark (Poles): Mill role, and pays 10% of each new farm's food at once.
+- Pasture (Khitans) replaces the Farm: 110 wood, 3 animals x 115 food, 2 herders, no Mill needed to drop off;
+  Domestication / Pastoralism / Transhumance add 115 / 230 / 345 food to Pastures built afterwards. Herders are
+  modelled ~2.7% faster than farmers (after the Feb 2026 nerf). Source: civ notes
+  (note.com/uorijemat), patch notes.
+
+**Bonuses** are read from the current in-game civ text (`src/aoe2opt/data/civ_bonuses.json` plus regexes in
+`civbonus.py`). Beyond gather rates, costs and start resources, the simulator now models: age-dependent unit costs
+(unit categories from armour classes) and tech costs / times; resources or villagers on reaching an Age (Ethiopians,
+Dravidians, Bengalis); a villager per economic upgrade (Wei); gold per technology (Spanish; Age advancements are not
+counted, unconfirmed); resources when a building completes (Saxons, Wu, Lithuanians); animal food and decay (Tatars,
+Goths, Jurchens); hunter carry (Goths); villager speed by age (Berbers); instant Loom
+(Goths, still 50 gold); farm upgrade multiplier (Sicilians x2.25); Town Center build time (Sicilians); second
+resources while gathering (Portuguese 0.33 wood per food foraged, Shu 0.07 food per wood, Varangians 0.1 gold per
+food from sheep and hunting, Poles 1/3 gold per stone); Gurjara forage bushes (2 x 175 food, added to the berries);
+Armenian Mule Cart techs (+40%); Tatar sheep from new Town Centers; Goth +10 population in Imperial Age; Khitan
+train / upgrade speed. What remains is listed per civ in `Civ.unmodelled` (combat, fishing, trade, garrisons).
 
 ## Not modelled
 

@@ -43,7 +43,7 @@ BUILDING_REQS = {
 
 # Keys kept stable for items the rest of the code refers to by name. Everything else gets a
 # slug of its in-game name.
-BUILDING_KEYS = {70: "house", 68: "mill", 1734: "mill", 1808: "mill", 562: "lumber_camp",
+BUILDING_KEYS = {70: "house", 68: "mill", 1734: "mill", 1806: "monastery", 562: "lumber_camp",
                  584: "mining_camp", 50: "farm", 12: "barracks", 87: "archery_range", 101: "stable",
                  103: "blacksmith", 84: "market", 49: "siege_workshop", 104: "monastery",
                  209: "university", 82: "castle", 621: "town_center", 109: "town_center"}
@@ -67,6 +67,17 @@ TECH_KEYS = {22: "loom", 213: "wheelbarrow", 249: "hand_cart", 202: "double_bit_
 DOCK, EXCLUDED_BUILDINGS = 45, {45, 598, 72, 792, 487, 117, 155, 276, 79, 234, 235, 236}
 UNIT_LINK_TYPES = {"Unit", "UnitUpgrade", "UniqueUnit", "RegionalUnit"}
 POP_ROOM = {"house": 5, "town_center": 5}
+# Regional drop-off buildings that replace standard ones. Each is modelled as one copy per role it fills, so a civ
+# still needs one at each resource site, like the Mill / Lumber Camp / Mining Camp it replaces.
+#   Settlement (Incas, Tupi, Mapuche, Muisca): replaces all three, +5 population, counts as two buildings for Feudal Age
+#   Mule Cart (Armenians, Georgians): a mobile drop-off replacing the Lumber Camp and Mining Camp
+SETTLEMENT, MULE_CART = 2556, 1808
+REGIONAL_DROPOFF = {
+    SETTLEMENT: [("mill", "Settlement (farms)"), ("lumber_camp", "Settlement (wood)"),
+                 ("mining_camp", "Settlement (mines)")],
+    MULE_CART: [("lumber_camp", "Mule Cart (wood)"), ("mining_camp", "Mule Cart (mines)")],
+}
+ROLE_TECHS = {"lumber_camp": {202, 203, 221}, "mining_camp": {55, 182, 278, 279}}  # techs moved to the right copy
 
 
 @dataclass
@@ -84,6 +95,7 @@ class Item:
     produces_pop_room: int = 0
     base: str | None = None  # for upgraded unit tiers: the base unit that is actually trained
     unit_id: int | None = None  # for unit-upgrade techs: the unit they upgrade to (icon fallback)
+    age_weight: int = 1  # how many buildings this counts as for an Age requirement (a Settlement counts as two)
 
 
 def slug(name: str) -> str:
@@ -112,6 +124,11 @@ def _cost(rec) -> dict:
     return {r: float(rec.get("Cost", {}).get(r, 0)) for r in RES}
 
 
+def _available(node) -> bool:
+    """The tree files list every generic node for every civ; ones the civ lacks are marked NotAvailable."""
+    return node.get("node_status") != "NotAvailable"
+
+
 def build_catalog(civ_name: str = "Vikings") -> dict[str, Item]:
     raw, tree = load_raw(), load_tree(civ_name)
     d = raw["data"]
@@ -127,13 +144,16 @@ def build_catalog(civ_name: str = "Vikings") -> dict[str, Item]:
 
     # ---- buildings
     bkey: dict[int, str] = {}
-    have = {b["node_id"] for b in tree["buildings"]}
-    for b in tree["buildings"]:
+    buildings = [b for b in tree["buildings"] if _available(b)]
+    have = {b["node_id"] for b in buildings}
+    for b in buildings:
         nid = b["node_id"]
         if nid in EXCLUDED_BUILDINGS or nid == 109:
             continue
-        if nid in (1734, 1808) and 68 in have:
+        if nid == 1734 and 68 in have:  # Folwark replaces the Mill
             continue
+        if nid in REGIONAL_DROPOFF:
+            continue  # added below, one copy per role
         data_id = 621 if nid == 621 else nid
         rec = d["Building"].get(str(data_id))
         if rec is None:
@@ -147,6 +167,20 @@ def build_catalog(civ_name: str = "Vikings") -> dict[str, Item]:
             reqs.append(bkey[up])
         items[key] = Item(key, b["name"], "building", _cost(rec), float(rec["TrainTime"]), None,
                           b["age_id"] - 1, reqs, nid, produces_pop_room=POP_ROOM.get(key, 0))
+    for nid, roles in REGIONAL_DROPOFF.items():
+        b = next((x for x in buildings if x["node_id"] == nid), None)
+        rec = d["Building"].get(str(nid))
+        if b is None or rec is None:
+            continue
+        for key, label in roles:
+            if key in items:
+                continue
+            used.add(key)
+            items[key] = Item(key, label, "building", _cost(rec), float(rec["TrainTime"]), None, b["age_id"] - 1,
+                              list(BUILDING_REQS.get(key, [])), nid,
+                              produces_pop_room=5 if nid == SETTLEMENT else 0,
+                              age_weight=2 if nid == SETTLEMENT else 1)
+        bkey[nid] = roles[0][0]
     bkey[109] = "town_center"
     bkey.setdefault(621, "town_center")
     if "town_center" not in items:  # a civ without a buildable TC still has the starting one
@@ -160,7 +194,7 @@ def build_catalog(civ_name: str = "Vikings") -> dict[str, Item]:
 
     # ---- units (lines: untrained tiers are an upgrade tech + the base unit)
     unit_nodes = {n["node_id"]: n for n in tree["units_techs"]
-                  if n["use_type"] == "Unit" and n["building_id"] != DOCK}
+                  if n["use_type"] == "Unit" and n["building_id"] != DOCK and _available(n)}
 
     def linked(n):
         """The unit node this one upgrades from (the tree reuses link_id for building nodes too)."""
@@ -204,7 +238,7 @@ def build_catalog(civ_name: str = "Vikings") -> dict[str, Item]:
     # ---- techs
     tkey: dict[int, str] = {}
     tech_nodes = [n for n in tree["units_techs"] if n["use_type"] == "Tech" and n["building_id"] != DOCK
-                  and n["node_id"] not in (101, 102, 103)]
+                  and n["node_id"] not in (101, 102, 103) and _available(n)]
     for n in tech_nodes:
         tid = n["node_id"]
         if str(tid) not in d["Tech"] or at_key(n) is None:
@@ -217,8 +251,11 @@ def build_catalog(civ_name: str = "Vikings") -> dict[str, Item]:
         rec = d["Tech"][str(tid)]
         link = n["link_id"] if n["link_node_type"] == "Research" else None
         reqs = [tkey[link]] if link in tkey else []
+        at = at_key(n)
+        if n["building_id"] in REGIONAL_DROPOFF:  # research it at the copy in the matching role
+            at = next((role for role, ids in ROLE_TECHS.items() if tid in ids), at)
         items[tkey[tid]] = Item(tkey[tid], n["name"], "tech", _cost(rec), float(rec["ResearchTime"]),
-                                at_key(n), n["age_id"] - 1, reqs, tid)
+                                at, n["age_id"] - 1, reqs, tid)
 
     # ---- ages
     prev = None
