@@ -7,6 +7,7 @@ time buckets, keeping the best `width` states per bucket.
 """
 from __future__ import annotations
 
+import bisect
 import copy
 import heapq
 import itertools
@@ -1154,8 +1155,6 @@ def timeline(sc: Scenario, genome, step: float = 5.0, timed=None) -> pd.DataFram
 
     Pass `timed` (events.attrs["timed"]) to replay at the recorded times, which always reproduces the run;
     otherwise the plain action list `genome` is replayed and may fail for builds that drift."""
-    import bisect
-
     sim = Sim(sc)
     sim.trace = []
     s = replay_timed(sim, timed) if timed is not None else replay(sim, genome, require_done=False)
@@ -1284,11 +1283,12 @@ LS_STALL_FRAC = 0.2  # return to the best build order after this fraction of the
 
 def local_search(sc: Scenario, genome, seconds: float = 30.0, seed: int = 0, log=None,
                  sim: Sim | None = None, cb=None, stop=None, phase: str = "Refining",
-                 partial: bool = False):
+                 partial: bool = False, schedule: tuple = (0.0, 1.0), temp0: float | None = None):
     """Simulated annealing on the action list, using the simulator as evaluator.
 
     A worse build order is accepted with probability exp(-worsening / T); T falls to zero over the time budget,
-    so the end is plain hill climbing. The best build order seen is returned."""
+    so the end is plain hill climbing. The best build order seen is returned. A run that is one slice of a longer
+    search (see refine_parallel) passes the part of the cooling schedule it covers and the starting temperature."""
     import random
     import time
 
@@ -1304,7 +1304,7 @@ def local_search(sc: Scenario, genome, seconds: float = 30.0, seed: int = 0, log
     rp.accept(acts0, ck0)
     cur_obj = best_obj = sim.obj(s0)
     best_acts, best_state, best_ck = acts0, s0, ck0
-    t0 = LS_T0_FRAC * cur_obj
+    t0 = LS_T0_FRAC * cur_obj if temp0 is None else temp0
     keys = [k for k in sim.items if k != "villager" and k in sim.allowed]
     start = time.time()
     deadline = start + seconds
@@ -1318,7 +1318,7 @@ def local_search(sc: Scenario, genome, seconds: float = 30.0, seed: int = 0, log
         if now >= deadline or (stop and it % 50 == 0 and stop()):
             break
         it += 1
-        frac = (now - start) / seconds
+        frac = schedule[0] + (schedule[1] - schedule[0]) * (now - start) / seconds
         temp = t0 * (1.0 - frac) ** 2
         if now - last_best_t > LS_STALL_FRAC * seconds and rp.ref is not best_acts:
             rp.accept(best_acts, best_ck)  # stalled: go back to the best build order
@@ -1353,9 +1353,9 @@ def local_search(sc: Scenario, genome, seconds: float = 30.0, seed: int = 0, log
                         state=best_state, score=best_obj, idle_s=best_state.idle)
 
 
-def _ls_worker(sc, genome, seconds, seed):
+def _ls_worker(sc, genome, seconds, seed, schedule=(0.0, 1.0), temp0=None):
     """Runs in a worker process: one randomised local search; returns plain picklable data."""
-    r = local_search(sc, genome, seconds, seed=seed)
+    r = local_search(sc, genome, seconds, seed=seed, schedule=schedule, temp0=temp0)
     if r is None:
         return None
     return r.score, r.finish_s, r.events, r.genome, r.idle_s
@@ -1367,12 +1367,16 @@ def refine_parallel(sc: Scenario, best: SearchResult, seconds: float, workers: i
     import time
     from concurrent.futures import ProcessPoolExecutor
 
-    end = time.time() + seconds
+    begin = time.time()
+    end = begin + seconds
     seed = 1000
+    temp0 = LS_T0_FRAC * best.score  # one cooling schedule across all rounds
     with ProcessPoolExecutor(workers) as ex:
         while time.time() < end and not (stop and stop()):
-            budget = min(round_s, end - time.time())
-            futs = [ex.submit(_ls_worker, sc, best.genome, budget, seed + i) for i in range(workers)]
+            now = time.time()
+            budget = min(round_s, end - now)
+            sched = ((now - begin) / seconds, (now + budget - begin) / seconds)
+            futs = [ex.submit(_ls_worker, sc, best.genome, budget, seed + i, sched, temp0) for i in range(workers)]
             seed += workers
             round_best = None
             for f in futs:

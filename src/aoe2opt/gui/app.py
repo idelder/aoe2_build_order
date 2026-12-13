@@ -1,6 +1,7 @@
 """Live AoE2 build order optimiser GUI:  streamlit run app.py"""
 import html
 import logging
+import os
 import threading
 import time
 
@@ -289,8 +290,9 @@ with st.sidebar:
     stage_ls = st.slider("Staged-search per-stage refine (s)", 0, 60, 10, disabled=not warm)
     final_ls = st.slider("Final refine (s)", 0, 900, 120,
                          help="Seconds spent improving the best build order. More time usually finds a faster one.")
-    workers = st.slider("Parallel workers (final refine)", 1, 8, 1,
-                        help="Several seeded searches per round; not clearly better in testing, so off by default.")
+    workers = st.slider("Parallel workers (final refine)", 1, 8, 4 if (os.cpu_count() or 1) >= 8 else 1,
+                        help="Several seeded searches per round, each continuing from the best build order so far. "
+                             "Usually finds a faster build order in the same time; needs one CPU core each.")
 
 cat, uris = load_catalog(civ)
 st.title("AoE2 Build Order Optimiser")

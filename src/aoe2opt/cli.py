@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--map", default=DEFAULT_MAP, choices=list(MAPS), dest="map_name")
     ap.add_argument("--beam", type=int, default=30, help="beam width")
     ap.add_argument("--refine", type=float, default=15.0, help="local-search seconds")
+    ap.add_argument("--workers", type=int, default=1, help="parallel local searches (one CPU core each)")
     ap.add_argument("--allow-tc-idle", action="store_true", help="do not penalise an idle Town Center")
     ap.add_argument("--list", action="store_true", help="list valid target keys for the civ and exit")
     args = ap.parse_args(argv)
@@ -49,6 +50,6 @@ def main(argv: list[str] | None = None) -> None:
 
     scenario = Scenario(civ=args.civ, target=_parse_target(args.target), map_name=args.map_name,
                         no_idle_tc=not args.allow_tc_idle)
-    result = optimize(scenario, beam_widths=(args.beam,), ls_seconds=args.refine)
+    result = optimize(scenario, beam_widths=(args.beam,), ls_seconds=args.refine, workers=args.workers)
     print(f"Finish: {result.finish_s:.0f}s  (TC idle {result.idle_s:.0f}s)")
     print(result.events.to_string(index=False))

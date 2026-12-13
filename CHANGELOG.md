@@ -10,6 +10,9 @@
   targets the beam's objective fell by 10-70% (e.g. 3 rams + 18 Varangian Guards: 4926 -> 1422).
 - Local search uses simulated annealing, resumes candidates from checkpoints, and ignores actions after the target
   is reached.
+- Parallel refinement keeps one cooling schedule across its rounds (each round used to restart hot). With 4 workers
+  it now beats a single worker in the same time on every target tried; the GUI defaults to 4 workers on machines
+  with 8+ cores, and the CLI has `--workers`.
 
 ## 0.1.0
 

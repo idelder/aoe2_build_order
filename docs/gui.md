@@ -31,7 +31,7 @@ search time before a solution is found at all, and more effort usually gives a f
 |---|---|---|
 | **Beam width** (10-100) | How many partial build orders are kept at each point in time. Wider explores more alternatives, but is slower. | No build order is found, or the result looks poor. Try 60, then 100. |
 | **Final refine (s)** (0-900) | How long the local search spends improving the best build order (reordering and retiming actions). | The finish time is still dropping when it ends, or after widening the beam. Long targets (several ages, 15+ units) benefit from several minutes. |
-| Parallel workers | Runs several seeded refinements at once during the final refine. Can help escape local optima on a multi-core machine, but was not clearly better in testing. | Optional; try 4 if you have the cores. |
+| Parallel workers | Runs several seeded refinements at once during the final refine, each round continuing from the best build order so far. Defaults to 4 on machines with 8+ cores. In testing (60 s refine) 4 workers beat 1 on every target tried. | Raise it if you have spare cores; lower it to 1 on a small machine. |
 | Also try staged search | Experimental. Also runs an age-by-age search and keeps whichever result is better after refinement. Staged search tends to rush age-ups, so it is off by default. | The direct search fails on a target spanning several ages. |
 | Staged per-stage refine | Refine seconds for each stage of the staged search (only active when the box above is ticked). | |
 

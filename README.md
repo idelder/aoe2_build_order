@@ -49,6 +49,7 @@ an economy chart update live as the search improves.
 aoe2-opt --civ Vikings militia=3 up_75              # 3 militia + the Man-at-Arms upgrade
 aoe2-opt --civ Vikings battering_ram=3 varangian_guard=18 --refine 60
 aoe2-opt --civ Vikings battering_ram=3 varangian_guard=18 --beam 100 --refine 300   # harder target: wider beam, more time
+aoe2-opt --civ Vikings battering_ram=3 varangian_guard=18 --refine 120 --workers 4  # parallel refinement
 aoe2-opt --civ Mongols --list                        # list valid target keys
 ```
 
